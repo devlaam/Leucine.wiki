@@ -1,6 +1,7 @@
 ### Introduction to Actors
 
 Actors are a programming model for concurrency and parallelism. They are a way of organizing and coordinating concurrent computations, where each actor represents a separate unit of execution. Each actor has its own mailbox for receiving messages, and can send messages to other actors. The fundamental idea behind actors is that they are independent, isolated units of computation that communicate only through messages. This makes it easier to reason about concurrent programs, since each actor is responsible only for its own state and can only modify it through the messages it receives.
+[[/images/actors1.svg|Four actors with messages]]
 
 ### When to Use Actors
 
