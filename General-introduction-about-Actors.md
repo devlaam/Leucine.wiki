@@ -18,7 +18,34 @@ In summary, actors are a powerful concurrency model that can be used in a wide v
 
 ## Actors in Leucine
 
+Leucine is an actor framework with many of the properties described above. However, to keep the design simple, some choices were made. So you get many of the benefits of the larger frameworks out there, but not all. Let's review this one by one. 
+
+### Features
+* Leucine is typed actor system which implies the compiler can check if the letters can be handled by the actor. If not, the code will not compile. At the same time, if the letters are derived from a `sealed trait`, the compiler can also determine if all letters it promised to handle are actually handled. These properties combined can prohibit a lot of common mistakes.
+* Depending on the platform, actors run on one or more threads. The user does not need to care, and nor race conditions nor deadlocks can occur, also long as the user takes a few precautions. To prohibit race conditions mutable state from the actor should never be exposed to the outside, and this also holds true for methods that manipulate internal states. Immutable values like configuration can be exposed just fine. If you make use of a `StateActor` the actor system hides all the mutable state for you, and the situation cannot even occur. Deadlocks can be prohibited if all method calls stay either within the actor, or are guaranteed to be purely functional. Never make use of `synchronized` in the call chain somewhere. And, may most importantly, messages must be completely immutable. 
+* Actors are classes you define and later instantiate. Depending of the needs this actor can use a simple or more complex base class. The latter also come with a larger footprint, which may be a disadvantage for actors that are created and destroyed a lot. 
+* All actors must have a name, which you can define or autogenerate. This name should be unique, if you want to keep track of the actors metrics. 
+* In order to actually do something in an actor, it must receive a message (apart from some startup code perhaps). Messages, also called letters, instances of classes defined in the companion object of the actor (best practice). Often these are just wrappers around some other data. Since messages stay on one machine, sending is fast, for only the object reference needs to be send around. 
+* Messages accepted by the actor are put into the mailbox and are processed in the order of arrival. However, in general it is not clear what that order is, so you code must be able the handle the messages independent thereof. If, for some reason, a letter cannot be handled at a certain moment, it can be stashed away for later processing. 
+* There are two situations where there are guarantees about the order. The first arises when two actors just communicate between each other. When the first actor sends two messages after each other, they will be processed on the receiving actor in the same order. Note that messages from other actors may come in between though. And if the first actor sends the last messages via an other actor, it still may arrive before the former message. The other guarantee arises from the stash. If you decide to unstash, all messages from the stash will be presented in the order they where stashed, and before messages from other actors. The only message that may come in between are event messages (from timers or I/O), if you defined them.
+* Actors can be told to stop directly. This can be done from the outside, and by anyone who holds a reference to the actor. The `stopDirect` call makes sure the actor completes the current message, and subsequently starts its teardown sequence. New messages are no longer accepted, and messages in the mailbox are ditched.  Once such a call is made the actor cannot be used any more. 
+* Actors can also be asked to stop, but first finish whatever is in the mailbox or stash. New messages are no longer accepted. For the rest there is no difference between this and a direct stop. Usually this is the more 'controlled' way to stop an actor 
+
+
+* Exceptions (and termination) generate callbacks wich you can handle separately from the main line of code, or ignore.
+* There is a monitor class which enables you to get insight in the inner working of your code for debugging or system supervision.
+* It runs on JVM, JS and Native, and isolates you from their differences in treading implementation.
+
+### Advanced features
+The functionality of actors can be extended with mixin's. There are:
+* `Family` mixin's, so you can set up a tree of actors that are accessible through their parents. There can be multiple family root's. An actor family has a
+deterministic buildup and teardown sequence.
+* `Stash` mixin, so you can put away a letter for handling later.
+* `Timing` mixin, needed to send letters with a delay, and the possibility to asynchronously wait for an event to take place
+* `Monitor` mixin and related class, which probes your actor at intervals, and generates an overview of the workings of the whole system. It enables you to see: the time spend in each actor, number of children or worker actors, the messages being send around etc.
+
+
 ### Limitations
-Leucine is an actor framework with many of the properties described above. However, to keep the design simple, it is not possible to disperse actors over machine boundaries. Of course, the user may roll its own cross machine boundary messaging implementation. Also, Leucine provides only some guarantees about the message sequences. In particular, messages can enter the mailbox in any order, and the user must be able to handle that. 
+ it is not possible to disperse actors over machine boundaries. Of course, the user may roll its own cross machine boundary messaging implementation. Also, Leucine provides only some guarantees about the message sequences. In particular, messages can enter the mailbox in any order, and the user must be able to handle that. 
 
 [[/images/actors2.svg|Four actors with messages]]
