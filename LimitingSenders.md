@@ -1,3 +1,3 @@
 ## `StandardActor`: Limiting Senders
 
-< To Be Completed >
+$\textcolor{red}{\mbox{< To Be Completed >}}$

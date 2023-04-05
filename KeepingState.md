@@ -1,3 +1,3 @@
 ## `StateActor`: Keeping State
 
-< To Be Completed >
+$\textcolor{red}{\mbox{< To Be Completed >}}$
