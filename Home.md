@@ -4,7 +4,7 @@
 Welcome! Where to start? See the guide below!
 
 Note, these pages are work in process. Expected to be finished before May 1, 2023.
-Every page that is not yet read carries $\textcolor{red}{\textsf{TBC}}$
+Every page that is not yet read carries $\textcolor{red}{\mbox\footnotesize{TBC}}$
 
 ### Introduction
 Start here if you are new to actors or want to know what the Leucine has to offer.
