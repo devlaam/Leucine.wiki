@@ -7,6 +7,7 @@ Welcome! Where to start? See the guide below!
 Start here if you are new to actors or want to know what the Leucine has to offer.
 
 * [General introduction into Actors.](https://github.com/devlaam/Leucine/wiki/ActorsInGeneral)
+* [Actors Visualized](https://github.com/devlaam/Leucine/wiki/ActorsInPictures)
 * [What makes Leucine special?](https://github.com/devlaam/Leucine/wiki/ActorsInLeucine)
 
 
