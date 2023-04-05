@@ -1,7 +1,5 @@
 ## Actors in Leucine
 
-[[/images/actors2.svg|Four actors with messages]]
-
 Leucine is an actor framework with many of the properties described in the "Actors in General" paragraph. However, to keep the design simple, some choices were made. So you get many of the benefits of the larger frameworks out there, but not all. Let's review this one by one.
 
 ### Basic Features

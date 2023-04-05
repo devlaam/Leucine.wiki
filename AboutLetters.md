@@ -1,4 +1,4 @@
-## `BasicActor`: Getting Started
+## `BasicActor`: About Letters
 
 ### Basic ingredients.
 To get an actor system running, the minimal requirements are:
