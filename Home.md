@@ -3,8 +3,6 @@
 
 Welcome! Where to start? See the guide below!
 
-[[/images/Messaging.svg|Four actors with messages]]
-
 ### Introduction
 Start here if you are new to actors or want to know what the Leucine has to offer.
 
