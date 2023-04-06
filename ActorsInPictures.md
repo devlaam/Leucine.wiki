@@ -14,5 +14,5 @@
 ### Internals of an actor
 [[https://github.com/devlaam/Leucine/wiki/images/ActorIntern.svg | alt=Internals of an actor]]
 
-$\textcolor{red}{\mbox{< To Be Completed >}}$
+$\textcolor{red}{\mbox{\tiny{}TO BE COMPLETED}}$
 

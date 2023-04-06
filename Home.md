@@ -4,22 +4,44 @@
 Welcome! Where to start? See the guide below!
 
 Note, these pages are work in process. Expected to be finished before May 1, 2023.
-Every page that is not yet read carries $\textcolor{red}{ ^\mbox{TBC}}$
+Every page that is not yet ready carries the label $\textcolor{red}{ ^\mbox{\small{}TBC}}$
+or text $\textcolor{red}{\mbox{< To Be Completed >}}$
 
 ### Introduction
 Start here if you are new to actors or want to know what the Leucine has to offer.
 
 * [General introduction into Actors.](https://github.com/devlaam/Leucine/wiki/ActorsInGeneral)
-* [Actors Visualized](https://github.com/devlaam/Leucine/wiki/ActorsInPictures) $\textcolor{red}{ ^\mbox{TBC}}$
+* [Actors Visualized](https://github.com/devlaam/Leucine/wiki/ActorsInPictures) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
 * [What makes Leucine special?](https://github.com/devlaam/Leucine/wiki/ActorsInLeucine)
 
 
-### Getting started.
-This section contains the short examples of how to use the actors.
+### Getting started with different types of Actors.
+This section contains the short examples of how to use the different types of actors. Start
+with the first item to get an introduction in the subject.
 
-* `BasicActor`: [About Letters](https://github.com/devlaam/Leucine/wiki/AboutLetters)
-* `StandardActor`: [Limiting Senders](https://github.com/devlaam/Leucine/wiki/LimitingSenders) $\textcolor{red}{ ^\mbox{TBC}}$
-* `StateActor`: [Keeping State](https://github.com/devlaam/Leucine/wiki/KeepingState) $\textcolor{red}{ ^\mbox{TBC}}$
+* `BasicActor`: [About Letters](https://github.com/devlaam/Leucine/wiki/BasicActor)
+* `StandardActor`: [Limiting Senders](https://github.com/devlaam/Leucine/wiki/StandardActor) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
+* `StateActor`: [Keeping State](https://github.com/devlaam/Leucine/wiki/StateActor) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
 
 
-$\textcolor{red}{\mbox{< To Be Completed >}}$
+### Monitoring the actors and lifetime management.
+Actors are created and destroyed. This can be done manually, by the garbage collector or by
+the system. And during the lifetime of an actor a lot can happen. This section discusses the
+in and outs of this process.
+
+* `Actor.Stop`: [Different ways to stop an actor](https://github.com/devlaam/Leucine/wiki/ActorStop) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
+* `ActorGuard`: [Lifetime management of all actors](https://github.com/devlaam/Leucine/wiki/ActorGuard) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
+* `ActorMonitor`: [Trace what the actors are doing](https://github.com/devlaam/Leucine/wiki/ActorMonitor) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
+
+
+### Extending the capabilities of actors
+There are several mixins (aids) that extend what an actor is capable of. Most of them are orthogonal and
+can be combined at will. Each will slightly increase the footprint and workload of an actor. Usually
+that is not a problem, but if large numbers of actors are needed, it is better to only mixin
+what you really need.
+
+* `FamilyAid`: [Actors within a hierarchical structure](https://github.com/devlaam/Leucine/wiki/FamilyAid) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
+* `StashAid`: [Save received letters for later processing](https://github.com/devlaam/Leucine/wiki/StashAid) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
+* `TimingAid`: [Send letters later, or handle I/O](https://github.com/devlaam/Leucine/wiki/TimingAid) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
+
+$\textcolor{red}{\mbox{\tiny{}TO BE COMPLETED}}$
