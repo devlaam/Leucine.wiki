@@ -5,7 +5,7 @@ Welcome! Where to start? See the guide below!
 
 Note, these pages are work in process. Expected to be finished before May 1, 2023.
 Every page that is not yet ready carries the label $\textcolor{red}{ ^\mbox{\small{}TBC}}$
-or text $\textcolor{red}{\mbox{< To Be Completed >}}$
+or text $\textcolor{red}{\mbox{\small{}TO BE COMPLETED}}$
 
 ### Introduction
 Start here if you are new to actors or want to know what the Leucine has to offer.
@@ -14,13 +14,35 @@ Start here if you are new to actors or want to know what the Leucine has to offe
 * [Actors Visualized](https://github.com/devlaam/Leucine/wiki/ActorsInPictures) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
 * [What makes Leucine special?](https://github.com/devlaam/Leucine/wiki/ActorsInLeucine)
 
+In the following of this documentation the possibilities of Leucine will be discussed by
+presenting several examples. These are kept as brief as possible, just to illustrate how
+the different capabilities can be used. You can use these as starting point for better solutions.
+
+For all these examples we assume that you have added the
+[latest version of Leucine](https://github.com/devlaam/Leucine/releases/) to your libraries (in SBT like this):
+```
+libraryDependencies += "com.sense2act" %% "leucine" % "<latest-version>"
+```
+that the packages are imported and that there is a global actor context available
+(unless said otherwise). Like this:
+```Scala
+import s2a.leucine.actors.*
+
+/* Define the default actor context */
+given ActorContext = ActorContext.system
+```
+Note that there other actor contexts possible, but this is the 'default' one. When possible
+links to [Scastie](https://scastie.scala-lang.org) are presented, so you may directly run
+the code to experiment with.  This all should work as soon as
+[this bug](https://github.com/scalacenter/scastie/issues/811#issuecomment-1495495279)
+is resolved.
 
 ### Getting started with different types of Actors.
 This section contains the short examples of how to use the different types of actors. Start
 with the first item to get an introduction in the subject.
 
-* `BasicActor`: [About Letters](https://github.com/devlaam/Leucine/wiki/BasicActor)
-* `StandardActor`: [Limiting Senders](https://github.com/devlaam/Leucine/wiki/StandardActor) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
+* `BasicActor`: [Writing Letters](https://github.com/devlaam/Leucine/wiki/BasicActor)
+* `StandardActor`: [Restricting Senders](https://github.com/devlaam/Leucine/wiki/StandardActor) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
 * `StateActor`: [Keeping State](https://github.com/devlaam/Leucine/wiki/StateActor) $\textcolor{red}{ ^\mbox{\small{}TBC}}$
 
 

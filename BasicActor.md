@@ -1,4 +1,4 @@
-## `BasicActor`: About Letters
+## `BasicActor`: Writing Letters
 
 ### Basic ingredients.
 To get an actor system running, the minimal requirements are:
@@ -15,16 +15,7 @@ The actor itself minimally consists of:
 * a companion object definition, that holds the letters that the actor can receive
 * some code outside the actor, that sends the first messages.
 
-So let us look at such a minimal example. For all examples we treat here we assume
-that the relevant libraries are imported and that there is a global actor context
-available. Like this:
-```Scala
-import s2a.leucine.actors.*
-
-/* Define an actor context */
-given ActorContext = ActorContext.system
-```
-Note that there other actor contexts possible, but this is the 'default' one.
+So let us look at such a minimal example.
 
 ### Example: The Logger.
 
@@ -120,10 +111,7 @@ sbt:scala3> run
 Started Logger
 First log message
 ```
-You can also [try this in Scastie](https://scastie.scala-lang.org/KS5uJAfXQQOObF4WHlymRQ),
-which should be correct as soon as
-[this bug](https://github.com/scalacenter/scastie/issues/811#issuecomment-1495495279)
-is resolved.
+You can also [try this in Scastie](https://scastie.scala-lang.org/KS5uJAfXQQOObF4WHlymRQ).
 
 Note that this application terminates by itself. There is no lifetime management
 active on the actor, so it is garbage collected after all instructions are completed.
