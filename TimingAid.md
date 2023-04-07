@@ -1,3 +1,3 @@
 ## `TimingAid`: Send letters later, or handle I/O
 
-$\textcolor{red}{\mbox{\tiny{}TO BE COMPLETED}}$
+$\textcolor{red}{\mbox{\scriptsize{}TO BE COMPLETED}}$
