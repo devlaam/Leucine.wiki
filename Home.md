@@ -3,7 +3,8 @@
 
 Welcome! Where to start? See the guide below!
 
-Note, these pages are work in process. Expected to be finished before May 1, 2023.
+Note, these pages are work in process. Expected to be finished before June 1, 2023. These texts
+are updated to the latest release as soon as possible.
 Every page that is not yet ready carries the label $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 or text $\textcolor{red}{\mbox{\scriptsize{}TO BE COMPLETED}}$
 
@@ -11,7 +12,7 @@ or text $\textcolor{red}{\mbox{\scriptsize{}TO BE COMPLETED}}$
 Start here if you are new to actors or want to know what the Leucine has to offer.
 
 * [General introduction into Actors.](https://github.com/devlaam/Leucine/wiki/ActorsInGeneral)
-* [Actors in detail](https://github.com/devlaam/Leucine/wiki/ActorsInDetail) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* [Actors in detail](https://github.com/devlaam/Leucine/wiki/ActorsInDetail)
 * [What makes Leucine special?](https://github.com/devlaam/Leucine/wiki/ActorsInLeucine)
 
 In the following of this documentation the possibilities of Leucine will be discussed by
@@ -41,9 +42,10 @@ is resolved.
 This section contains the short examples of how to use the different types of actors. Start
 with the first item to get an introduction in the subject.
 
-* `BasicActor`: [Writing Letters](https://github.com/devlaam/Leucine/wiki/BasicActor)
-* `StandardActor`: [Restricting Senders](https://github.com/devlaam/Leucine/wiki/StandardActor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
-* `StateActor`: [Keeping State](https://github.com/devlaam/Leucine/wiki/StateActor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `AcceptActor`: [Receiving letters from anyone](https://github.com/devlaam/Leucine/wiki/AcceptActor)
+* `SelectActor`: [Select specific actors as senders](https://github.com/devlaam/Leucine/wiki/SelectActor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `RestrictActor`: [Couple letters to actors](https://github.com/devlaam/Leucine/wiki/RestrictActor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `RefuseActor`: [Offloading a single task](https://github.com/devlaam/Leucine/wiki/RefuseActor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 
 
 ### Monitoring the actors and lifetime management.
@@ -65,5 +67,7 @@ what you really need.
 * `FamilyAid`: [Actors within a hierarchical structure](https://github.com/devlaam/Leucine/wiki/FamilyAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 * `StashAid`: [Save received letters for later processing](https://github.com/devlaam/Leucine/wiki/StashAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 * `TimingAid`: [Send letters later, or handle I/O](https://github.com/devlaam/Leucine/wiki/TimingAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `ProtectAid`: [Keep mailboxes of manageable size](https://github.com/devlaam/Leucine/wiki/ProtectAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `MonitorAid`: [Defining what is traced](https://github.com/devlaam/Leucine/wiki/TimingAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 
 $\textcolor{red}{\mbox{\scriptsize{}TO BE COMPLETED}}$

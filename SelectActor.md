@@ -1,4 +1,4 @@
-## `StandardActor`: Restricting Senders
+## `StandardActor`: Select specific actors as senders.
 
 ###
 
