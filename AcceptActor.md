@@ -53,7 +53,7 @@ BTW, the purpose here is not to develop the most sophisticated logger,
 but to illustrate the workings of Leucine. Feel free to extend the example to
 your liking.
 
-The letters are for example defined in the companion object.
+The letters are to be defined in the companion object.
 So that the definition could look like this:
 ```Scala
 object Logger extends AcceptDefine, Stateless :
@@ -75,7 +75,7 @@ There are a few remarks that must be made:
 * the name of the `sealed trait` that acts as base trait for all letters is not free
 to choose. It must be `Letter`, and must be derived from `Actor.Letter[Actor]` for
 the AcceptActor.
-* The companion object is derived from AcceptDefine. This is needed since it is a parameter
+* The companion object is derived from `AcceptDefine`. This is needed since it is a parameter
 in the definition of the class `Logger` (in `AcceptActor`).
 * For now, we also derive from `Stateless`. Actors are stateful by default, and the `receive`
 method in that case should return a function `State => State`.  If we do not want
@@ -104,12 +104,16 @@ def send(letter: MyLetter): Boolean
 ```
 This gives a bit of extra information, for it returns if the letter was excepted for delivery.
 In normal cases you can simply assume this, but it is possible to set limits to the number
-of letters that can be stored in the mailbox. Also, if the actor has seized operations, this
-returns false.
+of letters that can be stored in the mailbox. Also, if the actor has seized operations before you
+send the letter, this returns false.
 
 As you can see, we derived all Letters from the sealed trait `Logger.Letter`.
 This has the advantage that, should you
-forget to process a letter type in the receive method, you will be warned:
+forget to process a letter type in the receive method, you will be warned, after removing the line
+```Scala
+    case Logger.Switch(level: Level) => this.level = level
+```
+we get
 ```
 [warn] -- [E029] Pattern Match Exhaustivity Warning: ...scala3/src/main/scala/LeucineTest.scala:16:39
 [warn] 16 |  def receive(letter: Letter) = letter match
@@ -144,7 +148,7 @@ state in a `var` and that is perfectly legal (as long as no mutable state leaks 
 of the actor). We have done this in the example above. But there is also a purely
 functional way.
 
-Th show this we extend the example just a little and get rid of the `var`. Let's start
+To show this we extend the example just a little and get rid of the `var`. Let's start
 the discussion with the companion object now. This is defined as follows:
 ```Scala
 object Logger extends AcceptDefine :
@@ -178,15 +182,16 @@ object Logger extends AcceptDefine :
 ```
 The mixin `Stateless` is gone and instead we have now defined a `case class State`
 which derives from `Actor.State`. Again, both are required. It does not have to be
-a `case class` per sé, a trait or class will also do just fine, as long as it defines
-the type `State`. Its base type must be `Actor.State`. It holds twp fields which can
-change as letters are handled. We also define a state to start with, called `initial`.
+a `case class`, a trait or class will also do just fine, as long as it defines
+the type `State`. Its base type must be `Actor.State`. It holds two fields which can
+change as letters are handled. It is also obligatory to define a state to start with,
+called `initial`.
 Furthermore, the `State` has some convenience methods that make the transition from
 one state to the next easier. And since we keep the current log level in the state,
-we may just as well define a method that decides if we should log or not.
+we may just as well define a method `logit` that decides if we should print a log or not.
 
-Besides that, we have also defines one new letter, which allows us to see the
-content of the state.
+Besides that, we have defined one new letter, which allows us to see the
+content of the state: `Logger.Print` as `case object`.
 
 Now, have a look a the modified actor class:
 ```Scala
@@ -209,8 +214,10 @@ class Logger extends AcceptActor(Logger,"logger") :
 Most noticeable changes are the disappearance of the `var level` and the change
 in return type of the `receive` method. It now expects a function `State => State`.
 Unfortunately we must also spell the type out, otherwise a compiler error is the
-result, just like in the former case with `Unit`. It also implies that all match
-cases must return a value of the type State. Implementation of the different
+result, just like in the former case with `Unit`. Alternatively you can use
+`Receive` as return type (in both situations) and let the compiler do the work.
+Here it also implies of course that all match cases must return a value of the
+type `State`. Implementation of the different
 situations is, with the convenience methods, straightforward.
 
 Finally, lets put this to the test:
@@ -229,7 +236,7 @@ object Main :
     logger ! Logger.Message(Logger.Level.Debug,"But not this time")
     logger ! Logger.Print
 ```
-Which should result in
+Which results in:
 ```
 Started Logger
 First log message
@@ -237,7 +244,11 @@ Things go wrong
 But not this time
 State(Debug,1)
 ```
-Which is what we should expect.
+This is probably what we would expect. First, the message that the Logger has been constructed,
+then the first log message. The error message is printed but the next debug message is not
+for the level is still to low. After changing it, the next message comes though. Finally we ask
+for the end state, which reflects the new log level, and shows that one error log was received.
+
 You can also [try this in Scastie](https://scastie.scala-lang.org/eNnFElBoRoi5Dv3KmhvwXw).
 
 
