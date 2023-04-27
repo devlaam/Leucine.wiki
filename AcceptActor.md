@@ -1,4 +1,4 @@
-## `AcceptActor`: Receiving Letters from anyone.
+## `AcceptActor`: Receiving letters from anyone.
 
 ### Basic ingredients.
 To get an actor system running, the minimal requirements are:
@@ -17,7 +17,7 @@ The actor itself minimally consists of:
 
 So let us look at such a minimal example.
 
-### Example: The Logger.
+### Example: A simple Logger.
 
 A logger is a good first example of a service you might need in your system.
 Obviously, any other part of your application should be able to send messages
@@ -136,6 +136,109 @@ active on the actor, so it is garbage collected after all instructions are compl
 This is nice for small systems, but not so for larger ones. A solution to this
 will be discussed later on.
 
+
+### Example: The Logger with memory.
+
+As stated before, per default all actors are stateful. Of course you can always store
+state in a `var` and that is perfectly legal (as long as no mutable state leaks out
+of the actor). We have done this in the example above. But there is also a purely
+functional way.
+
+Th show this we extend the example just a little and get rid of the `var`. Let's start
+the discussion with the companion object now. This is defined as follows:
+```Scala
+object Logger extends AcceptDefine :
+
+  /* Relevant logger levels*/
+  enum Level { case Error, Warning, Info, Debug }
+
+  /* Logger.Letter is the base type for all letters: */
+  sealed trait Letter extends Actor.Letter[Actor]
+
+  /* Letter that contains the level and content of the log message. */
+  case class Message(level: Level, text: String) extends Letter
+
+  /* Letter to dynamically switch the level of the messages. */
+  case class Switch(level: Level) extends Letter
+
+  /* Print the logs up to now */
+  case object Print extends Letter
+
+  /* The State holds to parameters, the number of errors until now
+   * in the current logging level. */
+  case class State(level: Level, errors: Int) extends Actor.State :
+    def register(level: Level) = level match
+      case Level.Error => copy(errors = errors + 1)
+      case _           => this
+    def relevel(level: Level): State = copy(level = level)
+    def logit(level: Level): Boolean = level.ordinal <= this.level.ordinal
+
+  /* Start logging at the info level, without any errors. */
+  def initial: State = State(Level.Info,0)
+```
+The mixin `Stateless` is gone and instead we have now defined a `case class State`
+which derives from `Actor.State`. Again, both are required. It does not have to be
+a `case class` per sé, a trait or class will also do just fine, as long as it defines
+the type `State`. Its base type must be `Actor.State`. It holds twp fields which can
+change as letters are handled. We also define a state to start with, called `initial`.
+Furthermore, the `State` has some convenience methods that make the transition from
+one state to the next easier. And since we keep the current log level in the state,
+we may just as well define a method that decides if we should log or not.
+
+Besides that, we have also defines one new letter, which allows us to see the
+content of the state.
+
+Now, have a look a the modified actor class:
+```Scala
+class Logger extends AcceptActor(Logger,"logger") :
+
+  /* Report that this logger has started. */
+  println("Started Logger")
+
+  /* Receive method that handles the incoming logger and control messages. */
+  def receive(letter: Letter): State => State = (state: State) => letter match
+    case Logger.Message(level,text)  =>
+      if state.logit(level) then println(text)
+      state.register(level)
+    case Logger.Switch(level: Logger.Level) =>
+      state.relevel(level)
+    case Logger.Print =>
+      println(state.toString())
+      state
+```
+Most noticeable changes are the disappearance of the `var level` and the change
+in return type of the `receive` method. It now expects a function `State => State`.
+Unfortunately we must also spell the type out, otherwise a compiler error is the
+result, just like in the former case with `Unit`. It also implies that all match
+cases must return a value of the type State. Implementation of the different
+situations is, with the convenience methods, straightforward.
+
+Finally, lets put this to the test:
+```Scala
+object Main :
+
+  /* Define the logger */
+  val logger = new Logger
+
+  /* And make use of it like this: */
+  def main(args: Array[String]): Unit =
+    logger ! Logger.Message(Logger.Level.Info,"First log message")
+    logger ! Logger.Message(Logger.Level.Error,"Things go wrong")
+    logger ! Logger.Message(Logger.Level.Debug,"This is ignored")
+    logger ! Logger.Switch(Logger.Level.Debug)
+    logger ! Logger.Message(Logger.Level.Debug,"But not this time")
+    logger ! Logger.Print
+```
+Which should result in
+```
+Started Logger
+First log message
+Things go wrong
+But not this time
+State(Debug,1)
+```
+Which is what we should expect.
+You can also [try this in Scastie](https://scastie.scala-lang.org/eNnFElBoRoi5Dv3KmhvwXw).
 
 
 
