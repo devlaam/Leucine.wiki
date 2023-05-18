@@ -1,4 +1,4 @@
-## `StandardActor`: Select specific actors as senders.
+## `SelectActor`: Select specific actors as senders.
 
 ###
 
