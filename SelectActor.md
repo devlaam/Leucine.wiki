@@ -242,5 +242,28 @@ automate the service even more.
 In the demo's you will find an [extended example](https://github.com/devlaam/Leucine/tree/master/shared/src/main/scala/s2a/leucine/demo/clock)
 that provides the service on a raw TCP socket.
 
+### Protection
 
+The fact that we selected only some source to act
+as sender for actors protects the them from
+unsolicited messages. No spam possible, so to say.
+You can try this by changing the receive method of
+the provider to return a message:
+```Scala
+def receive(letter: Letter, sender: Sender): Unit = (letter,sender) match
+  case (Provider.Send,server:Server) =>
+    /* Report the new message */
+    val datetime = new Date().toString
+    println(s"Provider $name says: $datetime")
+    /* Invalid message */
+    server.send(Server.Terminate,this)
+```
+[which gives a compiler error](https://scastie.scala-lang.org/i4e4UwXiQiaCbFrxeyjBIw)
+```
+Found:    (Provider.this : Provider)
+Required: server.Sender
+```
+if you would replace `this` with `Actor.Anonymous` it
+will be excepted as valid (but stop the application
+prematurely).
 
