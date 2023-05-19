@@ -239,7 +239,7 @@ Further down this manual we will extend the
 example with timers and family actor aids to
 automate the service even more.
 
-In the demo's you will find an (extended example](https://github.com/devlaam/Leucine/tree/master/shared/src/main/scala/s2a/leucine/demo/clock)
+In the demo's you will find an [extended example](https://github.com/devlaam/Leucine/tree/master/shared/src/main/scala/s2a/leucine/demo/clock)
 that provides the service on a raw TCP socket.
 
 
