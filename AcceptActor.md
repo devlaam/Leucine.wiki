@@ -49,7 +49,7 @@ class Logger extends AcceptActor(Logger,"logger") :
 
 ```
 BTW, the purpose here is not to develop the most sophisticated logger,
-(there is a better one in the [demos](https://github.com/devlaam/Leucine/blob/develop/shared/src/main/scala/s2a/leucine/demo/logger.scala))
+(there is a better one in the [demos](https://github.com/devlaam/Leucine/blob/master/shared/src/main/scala/s2a/leucine/demo/log/logger.scala))
 but to illustrate the workings of Leucine. Feel free to extend the example to
 your liking.
 
