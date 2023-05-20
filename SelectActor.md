@@ -4,9 +4,9 @@
 
 With `AcceptActor` we are able to receive messages from any other
 actor. Most of the times, this is to broad a allowance. It would
-be better if we are able to restrict where the letters are coming
+be better if we are able to select where the letters are coming
 from on the receiving side. `SelectActor` is exactly made for that
-purpose. It allows you to restrict the types of the letters, as
+purpose. It allows you to limit the types of the letters, as
 well as their origin. Let's see how we can define that with an
 example.
 
@@ -17,7 +17,9 @@ clients any time a new client makes a connection. The clients
 will be created from the command line, and typing 'exit' will
 terminate the demo. Let us build this application top down.
 
-![Diagram of Time Server](https://github.com/devlaam/Leucine/wiki/images/SelectActor.svg)
+The example will consist of one fixed actor, the console,
+and actors that are created on request.
+<p align="center"><img src="https://github.com/devlaam/Leucine/wiki/images/SelectActor.svg"></p>
 
 #### Main loop
 

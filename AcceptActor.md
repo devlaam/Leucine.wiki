@@ -19,13 +19,17 @@ So let us look at such a minimal example.
 
 ### Example: A simple Logger.
 
-![Diagram of Logger](https://github.com/devlaam/Leucine/wiki/images/AcceptActor.svg)
+
 
 A logger is a good first example of a service you might need in your system.
 Obviously, any other part of your application should be able to send messages
 to the logger, so it does not make sense to limit the incoming messages by type.
 Therefore we take the a simple base class to derive our logger from,
 and that is `AcceptActor`.
+
+The example will consist of one actor and the console, which sends a log
+message to the logger actor.
+<p align="center"><img src="https://github.com/devlaam/Leucine/wiki/images/AcceptActor.svg"></p>
 
 This actor takes two parameters. The first is the companion which defines the base
 type of all letters this actor can receive. The second is the name the actor gets,
