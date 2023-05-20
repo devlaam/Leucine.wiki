@@ -19,6 +19,8 @@ So let us look at such a minimal example.
 
 ### Example: A simple Logger.
 
+![Diagram of Logger](https://github.com/devlaam/Leucine/wiki/images/AcceptActor.svg)
+
 A logger is a good first example of a service you might need in your system.
 Obviously, any other part of your application should be able to send messages
 to the logger, so it does not make sense to limit the incoming messages by type.

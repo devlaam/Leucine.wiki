@@ -17,6 +17,8 @@ clients any time a new client makes a connection. The clients
 will be created from the command line, and typing 'exit' will
 terminate the demo. Let us build this application top down.
 
+![Diagram of Time Server](https://github.com/devlaam/Leucine/wiki/images/SelectActor.svg)
+
 #### Main loop
 
 First of all we need a loop that reads the command line and
