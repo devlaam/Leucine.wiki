@@ -1,4 +1,4 @@
-## `AcceptActor`: Receiving letters from anyone.
+## `AcceptActor`: Receiving your letters from anyone.
 
 ### Basic ingredients.
 To get an actor system running, the minimal requirements are:
