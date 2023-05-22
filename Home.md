@@ -71,4 +71,10 @@ what you really need.
 * `ProtectAid`: [Keep mailboxes of manageable size](https://github.com/devlaam/Leucine/wiki/ProtectAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 * `MonitorAid`: [Defining what is traced](https://github.com/devlaam/Leucine/wiki/TimingAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 
-$\textcolor{red}{\mbox{\scriptsize{}TO BE COMPLETED}}$
+
+### Tips, tricks and limitations
+Putting this library to good use sometimes is, also for me as author, a challenge. In this part
+some tips and tricks and limitations will be collected over due time for all to benefit.
+I welcome your experiences as well.
+
+* [Actors in disguise](https://github.com/devlaam/Leucine/wiki/Disguise) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
