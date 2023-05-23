@@ -42,11 +42,11 @@ is resolved.
 This section contains the short examples of how to use the different types of actors. Start
 with the first item to get an introduction in the subject.
 
-* `WideActor`: [Open to the world](https://github.com/devlaam/Leucine/wiki/WideActor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 * `AcceptActor`: [Receiving your letters from anyone](https://github.com/devlaam/Leucine/wiki/AcceptActor)
 * `SelectActor`: [Select specific actors as senders](https://github.com/devlaam/Leucine/wiki/SelectActor)
 * `RestrictActor`: [Couple letters to actors](https://github.com/devlaam/Leucine/wiki/RestrictActor)
 * `RefuseActor`: [Offloading a single task](https://github.com/devlaam/Leucine/wiki/RefuseActor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `WideActor`: [Open to the world](https://github.com/devlaam/Leucine/wiki/WideActor)
 
 
 ### Monitoring the actors and lifetime management.
@@ -77,4 +77,7 @@ Putting this library to good use sometimes is, also for me as author, a challeng
 some tips and tricks and limitations will be collected over due time for all to benefit.
 I welcome your experiences as well.
 
-* [Actors in disguise](https://github.com/devlaam/Leucine/wiki/Disguise) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* [Actors in disguise](https://github.com/devlaam/Leucine/wiki/Disguise)
+
+
+$\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$

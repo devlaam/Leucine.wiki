@@ -85,6 +85,19 @@ its state to accept `Pong` only. After the `Pong` comes
 in from the `PongActor`, the `PingActor` changes it state again to wait for `Stop`.
 
 You can see the code in [action](https://scastie.scala-lang.org/Fdr2BLRQRWyKRpaaKNyZZA) in Scastie.
+The result being:
+```
+Ping received Start
+Pong received Ping
+Ping received Pong
+Pong received Ping
+[INFO] [akkaDeadLetter][05/23/2023 08:56:45.390] [PingPongSystem-akka.actor.default-dispatcher-6] [akka://PingPongSystem/user/$a] Message [Letters$Pong$] from Actor[akka://PingPongSystem/user/$b#1897687362] to Actor[akka://PingPongSystem/user/$a#-965676017] was unhandled. [1] dead letters encountered. This logging can be turned off or adjusted with configuration settings 'akka.log-dead-letters' and 'akka.log-dead-letters-during-shutdown'.
+Pong received Stop
+Ping received Stop
+[INFO] [05/23/2023 08:56:45.807] [run-main-0] [CoordinatedShutdown(akka://PingPongSystem)] Running CoordinatedShutdown with reason [ActorSystemTerminateReason]
+```
+Observe that one letter was not handled due to the fact that we changed
+from `waitForPong` to `waitForPong`.
 
 What we want to do now, is to transform this example into
 something that compiles under Leucine. The transformation
@@ -128,15 +141,18 @@ that would work, but we must also be prepared for the general case.
 
 We solve this to define enum's on the state, so we get:
 ```Scala
-object Ping extends WideDefine :
-  enum State { case WaitForStart, WaitForPong, WaitForStop }
+object PingActor extends WideDefine :
+  enum State extends Actor.State { case WaitForStart, WaitForPong, WaitForStop }
+  def initial = State.WaitForStart
 ```
+It is also needed to define the first state explicitly by `def initial` to
+be `State.WaitForStart`
 
 #### Derive all actors from `WideActor`
-Again, for `PongActor` this is the most easy
+For `PongActor` this is handling the two cases based on the letter, sender alone:
 ```Scala
 class PongActor extends WideActor(PongActor) :
-  def receive(letter: Letter, sender: Sender): Receive = letter match
+  def receive(letter: Letter, sender: Sender): Receive = (letter,sender) match
     case (Letters.Ping, source: PingActor) =>
       println("Pong received Ping")
       source ! Letters.Pong
@@ -147,23 +163,29 @@ class PongActor extends WideActor(PongActor) :
 For  `PingActor` we handle each state in combination with the expected message. When received
 we have a state transition to the new state. Note that an unhandled letter here does
 not lead to a dead letter, but to a run time error. If you do not want that, the
-user must explicitly handle the situation with a catch all. Here you see the disadvantage
-from accepting letters from any actor. The compiler cannot warn you for unhandled situations.
+user must explicitly handle the situation with a catch all: `case _`. Here you see
+the disadvantage from accepting letters from any actor. The compiler cannot verify that
+all situations were handled.
 ```Scala
 class PingActor extends WideActor(PingActor) :
-  def receive(letter: Letter, sender: Sender, state: State): Receive = (state: State) => (letter,sender,state) match
-    case (Letters.Start, source: PongActor, State.WaitForStart) =>
+  import PingActor.State.{WaitForStart,WaitForPong,WaitForStop}
+  def receive(letter: Letter, sender: Sender): Receive = (state: State) => (letter,sender,state) match
+    case (Letters.Start, source: PongActor, WaitForStart) =>
       println("Ping received Start")
       source ! Letters.Ping
-      State.WaitForPong
-    case (Letters.Pong, source: PongActor, State.WaitForPong) =>
+      WaitForPong
+    case (Letters.Pong, source: PongActor, WaitForPong) =>
       println("Ping received Pong")
       source ! Letters.Ping
-      State.WaitForStop
-    case (Letters.Stop, _, State.WaitForStop) =>
+      WaitForStop
+    case (Letters.Stop, _, WaitForStop) =>
       println("Ping received Stop")
       stop(Actor.Stop.Direct)
-      State.WaitForStart
+      WaitForStart
+    case _ =>
+      println(s"Unhandled letter: $letter, from $sender, while: $state")
+      state
+
 ```
 
 #### Main method
@@ -174,6 +196,7 @@ terminate the system; when there are no letters to process left, the system term
 itself.
 ```Scala
 object Main :
+  given Actor.Anonymous = Actor.Anonymous
   val pingActor = new PingActor
   val pongActor = new PongActor
 
@@ -184,6 +207,87 @@ object Main :
     pongActor ! Letters.Stop
 ```
 
+#### Running
+The collection of all code can be [seen in action](https://scastie.scala-lang.org/knbSKGoNS169FOZEHhQIJw) in Scastie. The
+result after running the code is:
+```
+Ping received Start
+Pong received Ping
+Ping received Pong
+Pong received Ping
+Unhandled letter: Pong, from PongActor@202997d9, while: WaitForStop
+Ping received Stop
+Pong received Stop
+```
+Here we see the same letter unhandled as in the example with Akka,
+only the programmer has to be explicit about it.
+
+### Conclusion
+In this example we treated then conversion of a short program from Akka
+untyped to Leucine with `WideActor`. The next step would be to eliminate the
+`WideActor` in favor of the `SelectActor`. That would bring the required
+robustness of typed Actors back. Just for reference that code is shown below.
+This can be [seen in action](https://scastie.scala-lang.org/JYZxxyJvRqa3hbcWoh3Pkg)
+in Scastie as well.
+```Scala
+import s2a.leucine.actors.*
+
+given ActorContext = ActorContext.system
+
+class PingActor extends RestrictActor(PingActor) :
+  import PingActor.State.{WaitForStart,WaitForPong,WaitForStop}
+  def receive[Sender <: Accept](letter: Letter[Sender], sender: Sender): Receive = (state: State) => (letter,sender,state) match
+    case (PingActor.Start, source: PongActor, WaitForStart) =>
+      println("Ping received Start")
+      source ! PongActor.Ping
+      WaitForPong
+    case (PingActor.Pong, source: PongActor, WaitForPong) =>
+      println("PingActor received Pong")
+      source ! PongActor.Ping
+      WaitForStop
+    case (PingActor.Stop, _, WaitForStop) =>
+      println("Ping received Stop")
+      stop(Actor.Stop.Direct)
+      WaitForStart
+    case _ =>
+      println(s"Unhandled letter: $letter, from $sender, while: $state")
+      state
+
+object PingActor extends RestrictDefine :
+  type Accept = PongActor | Anonymous
+  sealed trait Letter[Sender <: Accept] extends Actor.Letter[Sender]
+  case object Pong  extends Letter[PongActor]
+  case object Start extends Letter[PongActor]
+  case object Stop  extends Letter[Anonymous]
+  enum State extends Actor.State { case WaitForStart, WaitForPong, WaitForStop }
+  def initial = State.WaitForStart
 
 
-$\textcolor{red}{\mbox{\scriptsize{}TO BE COMPLETED}}$
+class PongActor extends RestrictActor(PongActor) :
+  def receive[Sender <: Accept](letter: Letter[Sender], sender: Sender): Receive = (letter,sender) match
+    case (PongActor.Ping, source: PingActor) =>
+      println("Pong received Ping")
+      source ! PingActor.Pong
+    case (PongActor.Stop,_) =>
+      println("Pong received Stop")
+      stop(Actor.Stop.Direct)
+
+object PongActor extends RestrictDefine, Stateless :
+  type Accept = PingActor | Anonymous
+  sealed trait Letter[Sender <: Accept] extends Actor.Letter[Sender]
+  case object Ping extends Letter[PingActor]
+  case object Stop extends Letter[Anonymous]
+
+
+object Main :
+  given Actor.Anonymous = Actor.Anonymous
+
+  val pingActor = new PingActor
+  val pongActor = new PongActor
+
+  def main(args: Array[String]): Unit =
+    pingActor.send(PingActor.Start,pongActor)
+    Thread.sleep(200)
+    pingActor ! PingActor.Stop
+    pongActor ! PongActor.Stop
+```
