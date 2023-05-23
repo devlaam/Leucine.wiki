@@ -97,7 +97,7 @@ Ping received Stop
 [INFO] [05/23/2023 08:56:45.807] [run-main-0] [CoordinatedShutdown(akka://PingPongSystem)] Running CoordinatedShutdown with reason [ActorSystemTerminateReason]
 ```
 Observe that one letter was not handled due to the fact that we changed
-from `waitForPong` to `waitForPong`.
+from `waitForPong` to `waitForStop`.
 
 What we want to do now, is to transform this example into
 something that compiles under Leucine. The transformation
@@ -225,7 +225,7 @@ only the programmer has to be explicit about it.
 ### Conclusion
 In this example we treated then conversion of a short program from Akka
 untyped to Leucine with `WideActor`. The next step would be to eliminate the
-`WideActor` in favor of the `SelectActor`. That would bring the required
+`WideActor` in favor of the `SelectActor` or `RestrictActor`. That would bring the required
 robustness of typed Actors back. Just for reference that code is shown below.
 This can be [seen in action](https://scastie.scala-lang.org/JYZxxyJvRqa3hbcWoh3Pkg)
 in Scastie as well.
