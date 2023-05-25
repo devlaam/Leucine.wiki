@@ -45,7 +45,7 @@ with the first item to get an introduction in the subject.
 * `AcceptActor`: [Receiving your letters from anyone](https://github.com/devlaam/Leucine/wiki/AcceptActor)
 * `SelectActor`: [Select specific actors as senders](https://github.com/devlaam/Leucine/wiki/SelectActor)
 * `RestrictActor`: [Couple letters to actors](https://github.com/devlaam/Leucine/wiki/RestrictActor)
-* `RefuseActor`: [Offloading a single task](https://github.com/devlaam/Leucine/wiki/RefuseActor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `RefuseActor`: [Offloading a single task](https://github.com/devlaam/Leucine/wiki/RefuseActor)
 * `WideActor`: [Open to the world](https://github.com/devlaam/Leucine/wiki/WideActor)
 
 
