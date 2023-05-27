@@ -61,7 +61,7 @@ can be combined at will. Each will slightly increase the footprint and workload 
 that is not a problem, but if large numbers of actors are needed, it is better to only mixin
 what you really need.
 
-* `TimingAid`: [Send letters later, or handle I/O](https://github.com/devlaam/Leucine/wiki/TimingAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `TimingAid`: [Send letters later, or handle I/O](https://github.com/devlaam/Leucine/wiki/TimingAid)
 * `FamilyAid`: [Actors within a hierarchical structure](https://github.com/devlaam/Leucine/wiki/FamilyAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 * `StashAid`: [Save received letters for later processing](https://github.com/devlaam/Leucine/wiki/StashAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 * `ProtectAid`: [Keep mailboxes of manageable size](https://github.com/devlaam/Leucine/wiki/ProtectAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$

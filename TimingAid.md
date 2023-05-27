@@ -30,7 +30,30 @@ Let us look at a practical example. Remember the application
 that acted as an example for the `Select Actor`?
 That application server the time only when a new connection
 came in. Let us transform it such, that is automatically
-provides the time on each connection in some interval.
+provides the time on each connection in some interval. The
+methods at our disposal are:
+```Scala
+  /**
+   * A letter is send to myself after the delay. If there is already a letter posted under this
+   * anchor, it will replace that letter. The original is guaranteed not to arrive, even if the
+   * timer has already expired during execution of this letter. If the actor was asked to finish,
+   * the letter will NOT be posted AND the original letter is removed as well, if present.
+   * Returns if the post was accepted. */
+  protected def post[Sender >: This <: Accept](letter: MyLetter[Sender], delay: FiniteDuration, anchor: Object = this): Boolean
+
+  /**
+   * Stop a scheduled letter, after dump() it is guaranteed that no letters will arrive on this
+   * anchor, even if the timer has already expired during execution of this letter. */
+  protected def dump(anchor: Object = this): Unit
+
+  /** Stop all timers and make sure no delayed letters arrive any more */
+  protected def dumpAll(): Unit = eventsCancel()
+```
+where it is assumed these methods are called during the execution of
+a letter. You may ignore the type signatures for now, usually they
+are inferred by the compiler correctly.
+
+Below we look at some examples.
 
 #### Provider
 Now we start with the provider that must send messages
@@ -239,12 +262,127 @@ we predefined this input and reduced the runtime by an order to save resources.
 
 
 ### Letters send due to an event
+The other feature of `TimingAid` is that it can wait for an
+external event to happen. This is always second best. If possible,
+organize the code in such a way that this event
+sends a letter to the actor directly. However, sometimes this is
+not possible. In that situation the method `expect` comes to the
+rescue.
+
+The new method at our disposal is:
+```Scala
+  /**
+   * Send a letter to yourself the moment an event takes place. When this happens the method
+   * fulfill should produce this letter to be put on the events queue.  The fulfill should
+   * not block, if it does, it will hold the current thread. This may also hold the whole
+   * application in a single threaded environment. As long as the event did not yet arrive,
+   * fulfill should produce None asap. It will be probed somewhat later once more. If the actor
+   * was asked to finish, the request will be ignored AND any former timer/expectation on
+   * this anchor is cleared as well, if present. Returns if the expectation was accepted. */
+  protected def expect[Sender >: This <: Accept](fulfill: => Option[MyLetter[Sender]], anchor: Object = this): Boolean
+```
+The underlying idea is that the process that will flip from `None` to `Some[Letter[_]]` eventually is
+periodically probed, preferably in idle time until it flips. At that moment, the letter is send to
+the actor for further action.
+
+We will not discuss a full new example here, but refer to the
+[Time Server demo](https://github.com/devlaam/Leucine/tree/master/shared/src/main/scala/s2a/leucine/demo/clock).
+In there we have an application similar to the one
+discussed above, but this one serves the time messages over a TCP
+socket. For the Native implementation of the server socket there
+is no other option then to use a blocking Java socket. Since this would
+exhaust our thread pool quickly if left unchanged, we choose to implement
+a timeout of 1ms and probe it using `expect`. The server class (here called
+`Listener` now reads:
+```Scala
+/* This class captures the incoming connection an creates a new actor for each. It is derived from
+ * SelectActor since we have few letters, with dual use. As a best practice we define the letters Listener
+ * is able to process in the companion object, and use Listener.Letter as the base type. Furthermore we
+ * need to mix TimingAid in for we need letters that arrive after a certain period (with 'post') is over
+ * as well as the ability to wait for an i/o event (with 'expect').
+ * Since this Actor spawns other other we want to automatically terminate when it stops, we make it
+ * root of the family. Direct children of this actor may receive letters of the type Provider.Letter. */
+class Listener extends SelectActor(Listener,"server"), TimingAid, FamilyRoot, LogInfo :
+
+  /* Time this demo will last. */
+  private val runtime = 60.seconds
+
+  println(s"Listener Constructed, will run for $runtime.")
+
+  /* We use different timer methods, which need different anchors so they do not overwrite each other. */
+  private val terminationAnchor = new Object
+  private val expectationAnchor = new Object
+
+  /* Make sure this server ends after 60 seconds. It is just for testing. */
+  post(Listener.Terminated,runtime,terminationAnchor)
+
+  /* First create the generalized serverSocket. This should not fail. */
+  private val serverSocket: ServerSocket = new ServerSocketImplementation
+
+  /* Now see if we can use a callback implementation. If so, this is favored for
+   * it uses less resources compared to i/o polling by 'expect'. Anytime a new connection
+   * arrives we send a letter to ourselves with the connection enclosed. */
+  private val useCallback = serverSocket.onConnect(socket =>
+    Logger.debug("Callback called.")
+    send(Listener.Connect(socket),Actor.Anonymous))
+
+  /* See if there anyone knocking on the door. We need this if there is no callback
+   * function on the platform available. */
+  private def connect: Option[Listener.Letter] =
+    /* Test if we have a request for a connection. */
+    serverSocket.request()
+    /* This may result in an error, if ... */
+    if serverSocket.error.isEmpty
+    /* ... not map the connection, if any on a letter */
+    then serverSocket.connection.map(Listener.Connect(_))
+    /* ... so then */
+    else
+      /* ... report the problem */
+      Logger.warn(s"Exception on ServerSocket: ${serverSocket.error}")
+      /* ... stop the server by sending the termination letter. */
+      Some(Listener.Terminated)
+
+  /* Try to open the socket on port 8180.  */
+  serverSocket.open(8180)
+
+  /* See if the port was successfully opened ... */
+  if serverSocket.error.isEmpty
+  then
+    /* ... if so report this */
+    println("ServerSocket Open on port 8180, try to make a connection.")
+    /* ... and wait for the first connection, if needed */
+    if !useCallback then expect(connect,expectationAnchor)
+  else
+    /* ... if not report this */
+    Logger.warn(s"ServerSocket cannot be opened: ${serverSocket.error}")
+    /* ... and stop the server. */
+    stop(Actor.Stop.Direct)
 
 
+  /* Handle all incoming letters. */
+  final protected def receive(letter: Letter, sender: Sender): Unit = letter match
+    /* The new connection will come in as a letter. */
+    case Listener.Connect(socket) =>
+      Logger.info("Accepted a connection.")
+      /* We see the providers as workers and generate automatic names for them. */
+      val provider = new Provider(socket,this)
+      /* Be ready for a new connection. */
+      if !useCallback then expect(connect,expectationAnchor)
+    /* The request has come to close stop this server. */
+    case Listener.Terminated =>
+      Logger.info("Listener Termination Request")
+      /* Cancel the expectation for a new connection.
+       * BTW, this is automatic in stopDirect, for illustration only. */
+      dump(expectationAnchor)
+      /* Stop the actor. */
+      stop(Actor.Stop.Direct)
 
+  final protected override def except(letter: Listener.Letter, sender: Sender, cause: Exception, size: Int): Unit =
+    Logger.warn(s"Exception Occurred: ${cause.getMessage()}")
 
+  final protected override def stopped(cause: Actor.Stop, complete: Boolean) =
+    println("Listener stopped")
+    /* Decently close this socket. */
+    serverSocket.close()
+```
 
-
-
-
-$\textcolor{red}{\mbox{\scriptsize{}TO BE COMPLETED}}$
