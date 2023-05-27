@@ -2,8 +2,14 @@
 ## Leucine: A small x-platform actor framework.
 
 Welcome! Where to start? See the guide below!
+Although every page can be read on its own, each page
+may require the knowledge of pages listed before.
+So if you are new to (Leucine) actors, it is best to read (or
+at least scan) the pages from the start, and for
+reference you can dive in at any spot.
 
-Note, these pages are work in process. Expected to be finished before June 1, 2023. These texts
+
+Note, these pages are work in process. Expected to be finished before June 15, 2023. These texts
 are updated to the latest release as soon as possible.
 Every page that is not yet ready carries the label $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 or text $\textcolor{red}{\mbox{\scriptsize{}TO BE COMPLETED}}$
@@ -49,27 +55,27 @@ with the first item to get an introduction in the subject.
 * `WideActor`: [Open to the world](https://github.com/devlaam/Leucine/wiki/WideActor)
 
 
-### Monitoring the actors and lifetime management.
-Actors are created and destroyed. This can be done manually, by the garbage collector or by
-the system. And during the lifetime of an actor a lot can happen. This section discusses the
-in and outs of this process.
-
-* `Actor.Stop`: [Different ways to stop an actor](https://github.com/devlaam/Leucine/wiki/ActorStop) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
-* `ActorGuard`: [Lifetime management of all actors](https://github.com/devlaam/Leucine/wiki/ActorGuard) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
-* `ActorMonitor`: [Trace what the actors are doing](https://github.com/devlaam/Leucine/wiki/ActorMonitor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
-
-
 ### Extending the capabilities of actors
 There are several mixins (aids) that extend what an actor is capable of. Most of them are orthogonal and
 can be combined at will. Each will slightly increase the footprint and workload of an actor. Usually
 that is not a problem, but if large numbers of actors are needed, it is better to only mixin
 what you really need.
 
+* `TimingAid`: [Send letters later, or handle I/O](https://github.com/devlaam/Leucine/wiki/TimingAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 * `FamilyAid`: [Actors within a hierarchical structure](https://github.com/devlaam/Leucine/wiki/FamilyAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 * `StashAid`: [Save received letters for later processing](https://github.com/devlaam/Leucine/wiki/StashAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
-* `TimingAid`: [Send letters later, or handle I/O](https://github.com/devlaam/Leucine/wiki/TimingAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 * `ProtectAid`: [Keep mailboxes of manageable size](https://github.com/devlaam/Leucine/wiki/ProtectAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 * `MonitorAid`: [Defining what is traced](https://github.com/devlaam/Leucine/wiki/TimingAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+
+
+### Monitoring the actors and lifetime management.
+Actors are created and destroyed. This can be done manually, by the garbage collector or by
+the system. And during the lifetime of an actor a lot can happen. This section discusses the
+in and outs of this process.
+
+* `ActorGuard`: [Lifetime management of all actors](https://github.com/devlaam/Leucine/wiki/ActorGuard) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `Actor.Stop`: [Different ways to stop an actor](https://github.com/devlaam/Leucine/wiki/ActorStop) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `ActorMonitor`: [Trace what the actors are doing](https://github.com/devlaam/Leucine/wiki/ActorMonitor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 
 
 ### Tips, tricks and limitations

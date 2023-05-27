@@ -152,7 +152,7 @@ Therefore the companion object looks like:
 object Provider extends SelectDefine, Stateless:
   /* Only accept messages from the Server */
   type Accept = Server
-  /* Base type of all Server Letters, sealed enables the compiler to see if we handled them all. */
+  /* Base type of all Provider Letters, sealed enables the compiler to see if we handled them all. */
   sealed trait Letter extends Actor.Letter[Accept]
   /* Letter that tells we must send a new time message. */
   case object Send extends Letter
@@ -190,7 +190,7 @@ the test.
 ### Running
 
 You can copy/paste the code in your editor, or
-(see this run on Scastie](https://scastie.scala-lang.org/i8XhcebMQqqugC813gFF8g)
+[see this run on Scastie](https://scastie.scala-lang.org/i8XhcebMQqqugC813gFF8g)
 (with slight modification of the main loop, for is `StdIn.readLine`
 not supported on that platform). Do not forget to add the following
 preamble in your own code to get this to work:
