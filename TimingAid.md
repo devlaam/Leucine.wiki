@@ -33,21 +33,21 @@ came in. Let us transform it such, that is automatically
 provides the time on each connection in some interval. The
 methods at our disposal are:
 ```Scala
-  /**
-   * A letter is send to myself after the delay. If there is already a letter posted under this
-   * anchor, it will replace that letter. The original is guaranteed not to arrive, even if the
-   * timer has already expired during execution of this letter. If the actor was asked to finish,
-   * the letter will NOT be posted AND the original letter is removed as well, if present.
-   * Returns if the post was accepted. */
-  protected def post[Sender >: This <: Accept](letter: MyLetter[Sender], delay: FiniteDuration, anchor: Object = this): Boolean
+/**
+ * A letter is send to myself after the delay. If there is already a letter posted under this
+ * anchor, it will replace that letter. The original is guaranteed not to arrive, even if the
+ * timer has already expired during execution of this letter. If the actor was asked to finish,
+ * the letter will NOT be posted AND the original letter is removed as well, if present.
+ * Returns if the post was accepted. */
+protected def post[Sender >: This <: Accept](letter: MyLetter[Sender], delay: FiniteDuration, anchor: Object = this): Boolean
 
-  /**
-   * Stop a scheduled letter, after dump() it is guaranteed that no letters will arrive on this
-   * anchor, even if the timer has already expired during execution of this letter. */
-  protected def dump(anchor: Object = this): Unit
+/**
+ * Stop a scheduled letter, after dump() it is guaranteed that no letters will arrive on this
+ * anchor, even if the timer has already expired during execution of this letter. */
+protected def dump(anchor: Object = this): Unit
 
-  /** Stop all timers and make sure no delayed letters arrive any more */
-  protected def dumpAll(): Unit = eventsCancel()
+/** Stop all timers and make sure no delayed letters arrive any more */
+protected def dumpAll(): Unit = eventsCancel()
 ```
 where it is assumed these methods are called during the execution of
 a letter. You may ignore the type signatures for now, usually they
@@ -271,15 +271,16 @@ rescue.
 
 The new method at our disposal is:
 ```Scala
-  /**
-   * Send a letter to yourself the moment an event takes place. When this happens the method
-   * fulfill should produce this letter to be put on the events queue.  The fulfill should
-   * not block, if it does, it will hold the current thread. This may also hold the whole
-   * application in a single threaded environment. As long as the event did not yet arrive,
-   * fulfill should produce None asap. It will be probed somewhat later once more. If the actor
-   * was asked to finish, the request will be ignored AND any former timer/expectation on
-   * this anchor is cleared as well, if present. Returns if the expectation was accepted. */
-  protected def expect[Sender >: This <: Accept](fulfill: => Option[MyLetter[Sender]], anchor: Object = this): Boolean
+/**
+ * Send a letter to yourself the moment an event takes place. When this happens the function
+ * fulfill should produce this letter to be put on the events queue.  The fulfill should
+ * not block, if it does, it will hold the current thread. This may also hold the whole
+ * application in a single threaded environment, but will at minimum reduce the number of
+ * usable threads in the underlying pool by one, As long as the event did not yet arrive,
+ * fulfill should produce None asap. It will be probed somewhat later once more. If the actor
+ * was asked to finish, the request will be ignored AND any former timer/expectation on
+ * this anchor is cleared as well, if present. Returns if the expectation was accepted. */
+protected def expect[Sender >: This <: Accept](fulfill: => Option[MyLetter[Sender]], anchor: Object = this): Boolean
 ```
 The underlying idea is that the process that will flip from `None` to `Some[Letter[_]]` eventually is
 periodically probed, preferably in idle time until it flips. At that moment, the letter is send to
