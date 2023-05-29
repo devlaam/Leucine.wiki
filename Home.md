@@ -1,5 +1,5 @@
 
-## Leucine: A small x-platform actor framework.
+## Leucine: A small x-platform actor framework
 
 Welcome! Where to start? See the guide below!
 Although every page can be read on its own, each page
@@ -44,7 +44,7 @@ the code to experiment with.  This all should work as soon as
 [this bug](https://github.com/scalacenter/scastie/issues/811#issuecomment-1495495279)
 is resolved.
 
-### Getting started with different types of Actors.
+### Getting started with different types of Actors
 This section contains the short examples of how to use the different types of actors. Start
 with the first item to get an introduction in the subject.
 
@@ -68,7 +68,7 @@ what you really need.
 * `MonitorAid`: [Defining what is traced](https://github.com/devlaam/Leucine/wiki/TimingAid) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 
 
-### Monitoring the actors and lifetime management.
+### Monitoring the actors and lifetime management
 Actors are created and destroyed. This can be done manually, by the garbage collector or by
 the system. And during the lifetime of an actor a lot can happen. This section discusses the
 in and outs of this process.
@@ -78,9 +78,18 @@ in and outs of this process.
 * `ActorMonitor`: [Trace what the actors are doing](https://github.com/devlaam/Leucine/wiki/ActorMonitor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 
 
+### Advanced use
+Some possibilities of this actor system are not yet discussed and are also not relevant
+in every day use. Nevertheless these need to be discussed to be complete.
+
+* `ActorContext`: [Choose from `system,` `emulated` or roll your own](https://github.com/devlaam/Leucine/wiki/ActorContext) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `SystemParameters`: [Use `DefaultParameters` of roll your own](https://github.com/devlaam/Leucine/wiki/SystemParameters) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+
+
 ### Tips, tricks and limitations
 Putting this library to good use sometimes is, also for me as author, a challenge. In this part
 some tips and tricks and limitations will be collected over due time for all to benefit.
 I welcome your experiences as well.
 
 * [Actors in disguise](https://github.com/devlaam/Leucine/wiki/Disguise) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* [Unhandled messages](https://github.com/devlaam/Leucine/wiki/Unhandled) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$

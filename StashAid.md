@@ -56,10 +56,10 @@ for this needs. Its size is not limited other than by machine limits.
 The signature of the first `store(...)` method depends on the actor in which it is used.
 We have:
 
-* `WideActor` ...... `def store(letter: Letter, sender: Actor): Unit`
-* `AcceptActor` .... `def store(letter: Letter): Unit`
-* `SelectActor` .... `def store(letter: Letter, sender: Sender): Unit`
-* `RestrictActor` .. `def store[Sender <: Accept](letter: Letter[Sender], sender: Sender): Unit`
+* `WideActor` => `def store(letter: Letter, sender: Actor): Unit`
+* `AcceptActor` => `def store(letter: Letter): Unit`
+* `SelectActor` => `def store(letter: Letter, sender: Sender): Unit`
+* `RestrictActor` => `def store[Sender <: Accept](letter: Letter[Sender], sender: Sender): Unit`
 
 
 ### Example with a Stack.
