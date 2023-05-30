@@ -73,7 +73,7 @@ Actors are created and destroyed. This can be done manually, by the garbage coll
 the system. And during the lifetime of an actor a lot can happen. This section discusses the
 in and outs of this process.
 
-* `ActorGuard`: [Lifetime management of all actors](https://github.com/devlaam/Leucine/wiki/ActorGuard) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `ActorGuard`: [Lifetime management of all actors](https://github.com/devlaam/Leucine/wiki/ActorGuard)
 * `Actor.Stop`: [Different ways to stop an actor](https://github.com/devlaam/Leucine/wiki/ActorStop) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 * `ActorMonitor`: [Trace what the actors are doing](https://github.com/devlaam/Leucine/wiki/ActorMonitor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
 
