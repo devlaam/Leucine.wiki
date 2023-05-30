@@ -80,12 +80,12 @@ the `FamilyActor` but it works system wide. This facility does not depend
 on the use of `ActorGuard.watch` and is always at your disposal on the object
 `ActorGuard`.
 ```Scala
-  /**
-   * Get the actor with this path/name if it exists. It will recurse into the family tree if required
-   * All actors you gave a name manually are indexed. Here is the primary search point. If you are
-   * already inside a family actor, it is more efficient to search just that tree. */
-  def get(path: String)(using context: ActorContext): Option[Actor]
+/**
+ * Get the actor with this path/name if it exists. It will recurse into the family tree if required
+ * All actors you gave a name manually are indexed. Here is the primary search point. If you are
+ * already inside a family actor, it is more efficient to search just that tree. */
+def get(path: String)(using context: ActorContext): Option[Actor]
 ```
-It will return the actor if it exists, but the type will be generic `Actor`. With
+It will return the actor if it exists, but the type will be an generic `Actor`. With
 this interface you can stop it, and get its activity, but that's about it. If you
 need to send a letter to it, do a match on the expected type.
