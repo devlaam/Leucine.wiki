@@ -1,5 +1,6 @@
 ## `WideActor`: Open to the world
 
+**Text compliant with Leucine version 0.5.0**
 
 ### Introduction
 The `WideActor` is an actor that effectively eliminates the need
@@ -187,6 +188,8 @@ class PingActor extends WideActor(PingActor) :
       state
 
 ```
+Btw, there also exists a cleaner way of catching unmatched letters, and that is by
+making use of `unmatched(letter,sender)`. More on that later.
 
 #### Main method
 The main method becomes slightly simpler, with the same functionality. New actors
@@ -208,7 +211,7 @@ object Main :
 ```
 
 #### Running
-The collection of all code can be [seen in action](https://scastie.scala-lang.org/knbSKGoNS169FOZEHhQIJw) in Scastie. The
+The collection of all code can be [seen in action](https://scastie.scala-lang.org/devlaam/4PbwnZM3QbifwR4fYCLFTQ) in Scastie. The
 result after running the code is:
 ```
 Ping received Start
@@ -227,7 +230,7 @@ In this example we treated then conversion of a short program from Akka
 untyped to Leucine with `WideActor`. The next step would be to eliminate the
 `WideActor` in favor of the `SelectActor` or `RestrictActor`. That would bring the required
 robustness of typed Actors back. Just for reference that code is shown below.
-This can be [seen in action](https://scastie.scala-lang.org/JYZxxyJvRqa3hbcWoh3Pkg)
+This can be [seen in action](https://scastie.scala-lang.org/devlaam/rnMaYfopQYaxAGF8ENR8Bg/3)
 in Scastie as well.
 ```Scala
 import s2a.leucine.actors.*
@@ -271,6 +274,7 @@ class PongActor extends RestrictActor(PongActor) :
     case (PongActor.Stop,_) =>
       println("Pong received Stop")
       stop(Actor.Stop.Direct)
+    case (_,_) => unmatched(letter,sender)
 
 object PongActor extends RestrictDefine, Stateless :
   type Accept = PingActor | Anonymous

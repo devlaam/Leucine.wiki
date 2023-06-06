@@ -1,5 +1,7 @@
 ## `ActorGuard`: Lifetime management of all actors
 
+**Text compliant with Leucine version 0.4.3**
+
 ### Introduction
 Up to now we made use of natural lifetime management of the actors.
 In other words, when there were no more messages, the actor

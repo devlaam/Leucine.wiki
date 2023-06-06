@@ -1,6 +1,6 @@
 ## `FamilyAid`: Actors within a hierarchical structure
 
-
+**Text compliant with Leucine version 0.4.3**
 
 ### Introduction
 

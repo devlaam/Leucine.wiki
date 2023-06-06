@@ -1,5 +1,7 @@
 ## `SelectActor`: Select specific actors as senders.
 
+**Text compliant with Leucine version 0.5.0**
+
 ### Introduction
 
 With `AcceptActor` we are able to receive messages from any other
@@ -95,7 +97,7 @@ mix in `Stateless`.
 The definition of the class itself is not much longer. There will
 be a `var providers` which holds an provider actor for every new
 connection and two method's. One is of course the obligatory
-`receive` method, which now also holds the `sender` as parameter.
+`receive` method.
 And we overload the `stopped` method, so we can report that
 the server is terminated.
 ```Scala
@@ -190,7 +192,7 @@ the test.
 ### Running
 
 You can copy/paste the code in your editor, or
-[see this run on Scastie](https://scastie.scala-lang.org/i8XhcebMQqqugC813gFF8g)
+[see this run on Scastie](https://scastie.scala-lang.org/devlaam/yJiGUdquS16M5PNxiPKfqg)
 (with slight modification of the main loop, for is `StdIn.readLine`
 not supported on that platform). Do not forget to add the following
 preamble in your own code to get this to work:
@@ -262,7 +264,7 @@ def receive(letter: Letter, sender: Sender): Unit = (letter,sender) match
     /* Invalid message */
     server.send(Server.Terminate,this)
 ```
-[which gives a compiler error](https://scastie.scala-lang.org/i4e4UwXiQiaCbFrxeyjBIw)
+[which gives a compiler error](https://scastie.scala-lang.org/devlaam/FvoeSuFHQHCtxeKKrBw46w)
 ```
 Found:    (Provider.this : Provider)
 Required: server.Sender

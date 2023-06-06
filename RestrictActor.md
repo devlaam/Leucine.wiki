@@ -1,5 +1,6 @@
 ## `RestrictActor`: Couple letters to actors.
 
+**Text compliant with Leucine version 0.5.0**
 
 ### Introduction
 
@@ -362,7 +363,7 @@ to make however:
 1. If you keep state as `var` in the actor class, make sure you always make it private
 to prohibit leaking.
 2. The most methods the user implements in the classes are protected (like `receive`
-and `stopped` etc. And for a good reason. It is best if they are kept that way when
-implementing or overriding. And, while you are at it, make them final as well.
+and `stopped` etc). And for a good reason. It is best if they are kept that way when
+implementing or overriding. And, while you are at it, make them `final` as well.
 
 For this, and other tips, see the original code on github.

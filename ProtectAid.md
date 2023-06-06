@@ -1,5 +1,6 @@
 ## `ProtectAid`: Keep mailboxes of manageable size.
 
+**Text compliant with Leucine version 0.4.3**
 
 ### Introduction
 In normal operation the mailbox will not quickly be full. In fact,
@@ -22,8 +23,6 @@ In any case, there may be reasons why you want to limit the
 number of messages that are send to an actor. This limit
 can also be used to create back pressure and implement
 a reactive stream.
-
-WARNING: Still version 0.4.3, NOT compatible with 0.5.0, working on it ;)
 
 ### Protecting you actor.
 

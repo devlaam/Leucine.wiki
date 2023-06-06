@@ -1,5 +1,6 @@
 ## `RefuseActor`: Offloading a single task
 
+**Text compliant with Leucine version 0.5.0**
 
 ### Introduction
 
@@ -232,7 +233,7 @@ object Main :
 ```
 Unfortunately we cannot use `SrdIn.readLine` in Scastie, so we modified it somewhat to show the
 effect.  Also we shortened the waiting times to keep the load for Scastie reasonable.
-[See the result](https://scastie.scala-lang.org/ulk7Q07sSLyrA9kSShltQg).
+[See the result](https://scastie.scala-lang.org/devlaam/4PbwnZM3QbifwR4fYCLFTQ).
 
 If you test this yourself locally do not forget to put the preamble in
 ```Scala

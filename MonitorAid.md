@@ -1,5 +1,7 @@
 ## `MonitorAid`: Defining what is traced.
 
+**Text compliant with Leucine version 0.4.3**
+
 ### Introduction
 If the application contains may actors things may behave in an unexpected manner.
 In such a situation some insights in the system are required.  But also

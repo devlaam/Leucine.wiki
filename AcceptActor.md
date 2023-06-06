@@ -1,5 +1,7 @@
 ## `AcceptActor`: Receiving your letters from anyone.
 
+**Text compliant with Leucine version 0.5.0**
+
 ### Basic ingredients.
 To get an actor system running, the minimal requirements are:
 
@@ -16,8 +18,6 @@ The actor itself minimally consists of:
 * some code outside the actor, that sends the first messages.
 
 So let us look at such a minimal example.
-
-WARNING: Still version 0.4.3, NOT compatible with 0.5.0, working on it ;)
 
 ### Example: A simple Logger.
 
@@ -48,8 +48,8 @@ class Logger extends AcceptActor(Logger,"logger") :
   /* Level of the messages that are printed. Can be changed by during runtime. */
   private var level: Level = Logger.Level.Debug
 
-  /* Receive method that handles the incoming logger and control messages. */
-  def receive(letter: Letter): Unit = letter match
+  /* Receive method that handles the incoming logger and control messages, ignore the sender here. */
+  def receive(letter: Letter, sender: Sender): Unit = letter match
     case Logger.Message(level,text)  => if level.ordinal <= this.level.ordinal then println(text)
     case Logger.Switch(level: Level) => this.level = level
 
@@ -80,12 +80,12 @@ There are a few remarks that must be made:
 
 * the name of the `sealed trait` that acts as base trait for all letters is not free
 to choose. It must be `Letter`, and must be derived from `Actor.Letter[Actor]` for
-the AcceptActor.
+the `AcceptActor`.
 * The companion object is derived from `AcceptDefine`. This is needed since it is a parameter
 in the definition of the class `Logger` (in `AcceptActor`).
 * For now, we also derive from `Stateless`. Actors are stateful by default, and the `receive`
 method in that case should return a function `State => State`.  If we do not want
-this, this must be explicitly indicating by deriving the companion object from Stateless and
+this, this must be explicitly indicated by deriving the companion object from `Stateless` and
 let the `receive(...)` method return `Unit`.
 
 Now with this machinery in place we can start making use of it.
@@ -104,14 +104,21 @@ object Main :
 with some imports, the log entries can be shorted to `logger ! Message(Info,"First log message")`.
 If you don't like the `!` operator, the `send` method is available as well. From the code:
 ```Scala
-/** Send a letter to the actor, no need to specify the sender. Returns if the letter was accepted
- * for delivery. Note, this does not mean it also processed. In the mean time the actor may stop. */
-def send(letter: MyLetter): Boolean
+/**
+   * Send a letter to the actor, no need to specify the sender. Returns if the letter was accepted
+   * for delivery. Note, this does not mean it also processed. In the mean time the actor may stop. */
+  def send(letter: Letter, sender: Sender = Actor.Anonymous): Boolean
 ```
 This gives a bit of extra information, for it returns if the letter was excepted for delivery.
 In normal cases you can simply assume this, but it is possible to set limits to the number
 of letters that can be stored in the mailbox. Also, if the actor has seized operations before you
 send the letter, this returns false.
+
+Also observe that the `sender` parameter is optional. We may define it, but do not have to. This
+is because the `AcceptActor` is meant for a service that expects messages from many, if not all,
+actors in the system. The type of the letter is leading here, not so who is sending it. And if
+we do not handle the `sender` in the `receive` method, why would we specify it then? Well ... one
+reason could be for debugging, but that will be discussed in the part that treats the `ActorMonitor`.
 
 As you can see, we derived all Letters from the sealed trait `Logger.Letter`.
 This has the advantage that, should you
@@ -122,8 +129,8 @@ forget to process a letter type in the receive method, you will be warned, after
 we get
 ```
 [warn] -- [E029] Pattern Match Exhaustivity Warning: ...scala3/src/main/scala/LeucineTest.scala:16:39
-[warn] 16 |  def receive(letter: Letter) = letter match
-[warn]    |                                ^^^^^^
+[warn] 16 |  def receive(letter: Letter, sender: Sender) = letter match
+[warn]    |                                                ^^^^^^
 [warn]    |              match may not be exhaustive.
 [warn]    |              It would fail on pattern case: Logger.Switch(_)
 [warn]    |    case Logger.Message(level,text)  => if level.ordinal <= this.level.ordinal then println(text)
@@ -139,7 +146,7 @@ sbt:scala3> run
 Started Logger
 First log message
 ```
-You can also [try this in Scastie](https://scastie.scala-lang.org/Smsfv6HyRS236ij8s3fIcg).
+You can also [try this in Scastie](https://scastie.scala-lang.org/devlaam/Zs0RrflSSzyiibxMiXllkg).
 
 Note that this application terminates by itself. There is no lifetime management
 active on the actor, so it is garbage collected after all instructions are completed.
@@ -207,7 +214,7 @@ class Logger extends AcceptActor(Logger,"logger") :
   println("Started Logger")
 
   /* Receive method that handles the incoming logger and control messages. */
-  def receive(letter: Letter): State => State = (state: State) => letter match
+  def receive(letter: Letter, sender: Sender): State => State = (state: State) => letter match
     case Logger.Message(level,text)  =>
       if state.logit(level) then println(text)
       state.register(level)
@@ -222,6 +229,10 @@ in return type of the `receive` method. It now expects a function `State => Stat
 Unfortunately we must also spell the type out, otherwise a compiler error is the
 result, just like in the former case with `Unit`. Alternatively you can use
 `Receive` as return type (in both situations) and let the compiler do the work.
+That would be
+```Scala
+def receive(letter: Letter, sender: Sender): Receive = (state: State) => letter match
+```
 Here it also implies of course that all match cases must return a value of the
 type `State`. Implementation of the different
 situations is, with the convenience methods, straightforward.
@@ -255,7 +266,7 @@ then the first log message. The error message is printed but the next debug mess
 for the level is still to low. After changing it, the next message comes though. Finally we ask
 for the end state, which reflects the new log level, and shows that one error log was received.
 
-You can also [try this in Scastie](https://scastie.scala-lang.org/eNnFElBoRoi5Dv3KmhvwXw).
+You can also [try this in Scastie](https://scastie.scala-lang.org/devlaam/BostAU4DT3mS4zZp3KczSQ).
 
 
 
