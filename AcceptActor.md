@@ -17,9 +17,9 @@ The actor itself minimally consists of:
 
 So let us look at such a minimal example.
 
+WARNING: Still version 0.4.3, NOT compatible with 0.5.0, working on it ;)
+
 ### Example: A simple Logger.
-
-
 
 A logger is a good first example of a service you might need in your system.
 Obviously, any other part of your application should be able to send messages
