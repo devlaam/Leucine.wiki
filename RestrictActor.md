@@ -1,6 +1,6 @@
 ## `RestrictActor`: Couple letters to actors.
 
-**Text compliant with Leucine version 0.5.0**
+**Text compliant with Leucine version 0.5.x**
 
 ### Introduction
 

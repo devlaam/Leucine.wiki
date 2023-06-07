@@ -1,6 +1,6 @@
 ## `WideActor`: Open to the world
 
-**Text compliant with Leucine version 0.5.0**
+**Text compliant with Leucine version 0.5.x**
 
 ### Introduction
 The `WideActor` is an actor that effectively eliminates the need

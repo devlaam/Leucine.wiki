@@ -1,6 +1,6 @@
 ## `AcceptActor`: Receiving your letters from anyone.
 
-**Text compliant with Leucine version 0.5.0**
+**Text compliant with Leucine version 0.5.x**
 
 ### Basic ingredients.
 To get an actor system running, the minimal requirements are:

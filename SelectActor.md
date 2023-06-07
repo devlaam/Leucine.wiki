@@ -1,6 +1,6 @@
 ## `SelectActor`: Select specific actors as senders.
 
-**Text compliant with Leucine version 0.5.0**
+**Text compliant with Leucine version 0.5.x**
 
 ### Introduction
 

@@ -1,5 +1,6 @@
 ## `Actor.Stop`: Different ways to stop an actor
 
+**Text compliant with Leucine version 0.5.x**
 
 ### Introduction
 
