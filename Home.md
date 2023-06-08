@@ -65,7 +65,7 @@ what you really need.
 * `FamilyAid`: [Actors within a hierarchical structure](https://github.com/devlaam/Leucine/wiki/FamilyAid)
 * `StashAid`: [Save received letters for later processing](https://github.com/devlaam/Leucine/wiki/StashAid)
 * `ProtectAid`: [Keep mailboxes of manageable size](https://github.com/devlaam/Leucine/wiki/ProtectAid)
-* `MonitorAid`: [Defining what is traced](https://github.com/devlaam/Leucine/wiki/MonitorAid)  $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `MonitorAid`: [Defining what is traced](https://github.com/devlaam/Leucine/wiki/MonitorAid)
 
 
 ### Monitoring the actors and lifetime management

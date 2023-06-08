@@ -25,7 +25,7 @@ it will be shown to do just that.
 The library provides a predefined `LocalMonitor` class that can be instantiated
 directly at the definition of your `Actor` like this:
 ```Scala
-class Ticker extends AcceptActor(Ticker), MonitorAid(LocalMonitor(2.seconds))
+class Ticker extends AcceptActor(Ticker), MonitorAid(LocalMonitor(1.second))
 ```
 but you are of course free to first derive a personal version with extra
 capabilities and make use of that. Due to the generic signature of `MonitorAid`:
@@ -257,15 +257,208 @@ For the `Protect`:
 Each class carries a show method to quickly see what the values are.
 
 
-### The Ticker example with monitor
+### The Ticker example with local monitor
 Let us see this all come to live in a short example. In the demo's we have some
 code that just sends a messages around. This demo can be started with `ticker`,
-see the README for more information. Here we discuss a simplified version of
-this code. It reads:
+see [the code](https://github.com/devlaam/Leucine/blob/master/shared/src/main/scala/s2a/leucine/demo/log/ticker.scala)
+and [the README](https://github.com/devlaam/Leucine/blob/master/README.md) for more information.
+Here we discuss a simplified version of that code. This example only starts one actor
+which can be in two states (tick(x) and tock(x)). It sends a message to itself until
+x exceeds the value 10, and reports each new state.
+
+The code reads:
+```Scala
+/* Simple ticker example */
+class Ticker extends AcceptActor(Ticker,"Ticker") :
+  import Actor.Stop
+
+  /* In receive we handle the incoming letters. */
+  final protected def receive(letter: Letter, sender: Sender): Receive = (state: State) => {
+    /* In this example, we do not care about the letters that much, but more about the state. */
+    state match
+      case Ticker.Tick(value: Int) =>
+        /* Report that we are in the 'tick' state*/
+        println(s"tick = $value")
+        /* Send a new letter to myself to continue the work */
+        this ! Ticker.Work
+        /* Change the state to a new one. This is obligatory. */
+        Ticker.Tock(value+1)
+      case Ticker.Tock(value: Int) =>
+        /* Report that we are in the 'tock' state*/
+        println(s"tock = $value")
+        /* As long as we are below 10 we continue the work, otherwise we stop. */
+        if value<10 then this ! Ticker.Work else stop(Stop.Finish)
+        /* Change the state to a new one. This is obligatory. */
+        Ticker.Tick(value+1) }
+
+object Ticker extends AcceptDefine :
+  /* The ticker only excepts one letter */
+  sealed trait Letter extends Actor.Letter[Actor]
+  case object Work extends Letter
+  /* This actor can be in two 'states' */
+  sealed trait State extends Actor.State
+  case class Tick(value: Int) extends State
+  case class Tock(value: Int) extends State
+  /* The initial state of of a state actor */
+  val initial: State = Ticker.Tick(0)
+
+
+/* Main entry point for the demo. */
+object Main :
+  /* Create the root of the tree. */
+  private val ticker = Ticker
+  /* Main code entrance point */
+  def main(args: Array[String]): Unit =
+    /* Set the ticker to work. */
+    ticker ! Ticker.Work
+    /* Give it some time to complete */
+    Thread.sleep(200)
 ```
+This code produces:
+```
+tick = 0
+tock = 1
+tick = 2
+tock = 3
+tick = 4
+tock = 5
+tick = 6
+tock = 7
+tick = 8
+tock = 9
+tick = 10
+tock = 11
+```
+which you can observer [here in Scastie](https://scastie.scala-lang.org/devlaam/hOzY0vpVSTGxAdK9pBvbwQ/4)
+
+Now we add the debugging, and must modify the class with the following items to get the actor 'under surveillance':
+- add a parameter to the class `Ticker` (this is optional of course)
+- extend `Ticker` with a local monitor: `MonitorAid(LocalMonitor(1.second))`
+- define the value of `tracing` (use a `def` not a `val`!)
+- define three reporting methods for samples, posts and traces
+- register those methods at the monitor
+- set the value of probing to `debug`, without, probing is true per default
+- call the `Ticker` instantiation with the parameter `true`
+
+This gives:
+```Scala
+/* Simple example to illustrate debugging capabilities with a local monitor. */
+class Ticker(debug: Boolean) extends AcceptActor(Ticker,"Ticker"), MonitorAid(LocalMonitor(1.second)) :
+  import Actor.{Post, Stop}
+  import MonitorAid.{Action, Sample, Trace, Tracing}
+
+  /* We allow full tracing for this actor. */
+  final override def tracing = Tracing.Enabled
+
+  /* Define report functions for each capability */
+  private def sampled(samples: List[Sample]): Unit      = samples.foreach(sample => println(s"== SAMPLE ==> ${sample.show}"))
+  private def posted(posts: SortedMap[Post,Long]): Unit = posts.foreach((post,i) => println(s"== POST ====> ${post.short}: $i"))
+  private def traced(traces: SortedSet[Trace]): Unit    = traces.foreach(trace   => println(s"== TRACE ===> ${trace.show}"))
+
+  /* Register the report functions so they are called by the local monitor. */
+  monitor.register(sampled)
+  monitor.register(posted)
+  monitor.register(traced)
+
+  /* Only activate the monitor when we are in the debug mode. */
+  probing(debug)
+
+  /* In receive we handle the incoming letters. */
+  final protected def receive(letter: Letter, sender: Sender): Receive = (state: State) => {
+    /* In this example, we do not care about the letters that much, but more about the state. */
+    state match
+      case Ticker.Tick(value: Int) =>
+        /* Report that we are in the 'tick' state*/
+        println(s"tick = $value")
+        /* Send a new letter to myself to continue the work */
+        this ! Ticker.Work
+        /* Change the state to a new one. This is obligatory. */
+        Ticker.Tock(value+1)
+      case Ticker.Tock(value: Int) =>
+        /* Report that we are in the 'tock' state*/
+        println(s"tock = $value")
+        /* As long as we are below 10 we continue the work, otherwise we stop. */
+        if value<10 then this ! Ticker.Work else stop(Stop.Finish)
+        /* Change the state to a new one. This is obligatory. */
+        Ticker.Tick(value+1) }
+
+object Ticker extends AcceptDefine :
+  /* The ticker only excepts one letter */
+  sealed trait Letter extends Actor.Letter[Actor]
+  case object Work extends Letter
+  /* This actor can be in two 'states' */
+  sealed trait State extends Actor.State
+  case class Tick(value: Int) extends State
+  case class Tock(value: Int) extends State
+  /* The initial state of of a state actor */
+  val initial: State = Ticker.Tick(0)
+
+
+/* Main entry point for the demo. */
+object Main :
+  /* Create the root of the tree. */
+  private val ticker = Ticker(true)
+  /* Main code entrance point */
+  def main(args: Array[String]): Unit =
+    /* Set the ticker to work. */
+    ticker ! Ticker.Work
+    /* Give it some time to complete */
+    Thread.sleep(200)
 ```
 
-
-
-
-$\textcolor{red}{\mbox{\scriptsize{}TO BE COMPLETED}}$
+If we now run this code we get (slightly beautified):
+```
+tick = 0
+tock = 1
+tick = 2
+tock = 3
+tick = 4
+tock = 5
+tick = 6
+tock = 7
+tick = 8
+tock = 9
+tick = 10
+tock = 11
+== SAMPLE ==> phase=Finish, stop=Finish, lettersSum=12, lettersMax=1, exceptionsSum=0, failedSum=0, needles=0, processLoad=208547ppm
+== POST ====> from=:x,     to=Ticker, letter=Work: 1
+== POST ====> from=Ticker, to=Ticker, letter=Work: 11
+== TRACE ===> time=1959442,  nr=1,  action=Created, actor=Ticker
+== TRACE ===> time=11487944, nr=2,  action=Accepted, from=:x,      to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=12360009, nr=3,  action=Initiated, from=:x,     to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=13062339, nr=4,  action=Accepted,  from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=13995010, nr=5,  action=Completed, from=:x,     to=Ticker, mail=Processed, letter=Work
+== TRACE ===> time=14282467, nr=6,  action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=14462866, nr=7,  action=Accepted,  from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=14488807, nr=8,  action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
+== TRACE ===> time=15423130, nr=9,  action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=15555440, nr=10, action=Accepted,  from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=15576662, nr=11, action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
+== TRACE ===> time=15784287, nr=12, action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=15907734, nr=13, action=Accepted,  from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=15928372, nr=14, action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
+== TRACE ===> time=16139677, nr=15, action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=16258106, nr=16, action=Accepted,  from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=16277687, nr=17, action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
+== TRACE ===> time=16463901, nr=18, action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=16574024, nr=19, action=Accepted,  from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=16592622, nr=20, action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
+== TRACE ===> time=16768664, nr=21, action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=16872800, nr=22, action=Accepted,  from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=16890789, nr=23, action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
+== TRACE ===> time=17123063, nr=24, action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=17249651, nr=25, action=Accepted,  from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=17270324, nr=26, action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
+== TRACE ===> time=17476122, nr=27, action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=17587760, nr=28, action=Accepted,  from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=17606682, nr=29, action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
+== TRACE ===> time=17796116, nr=30, action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=17905111, nr=31, action=Accepted,  from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=17924338, nr=32, action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
+== TRACE ===> time=18401725, nr=33, action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=18527726, nr=34, action=Accepted,  from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=18547249, nr=35, action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
+== TRACE ===> time=18746084, nr=36, action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
+== TRACE ===> time=19404071, nr=37, action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
+```
+[See this code run in Scastie](https://scastie.scala-lang.org/devlaam/hOzY0vpVSTGxAdK9pBvbwQ/2)
