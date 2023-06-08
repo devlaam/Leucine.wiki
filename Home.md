@@ -75,7 +75,7 @@ in and outs of this process.
 
 * `ActorGuard`: [Lifetime management of all actors](https://github.com/devlaam/Leucine/wiki/ActorGuard)
 * `Actor.Stop`: [Different ways to stop an actor](https://github.com/devlaam/Leucine/wiki/ActorStop)
-* `ActorMonitor`: [Trace what the actors are doing](https://github.com/devlaam/Leucine/wiki/ActorMonitor) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `ActorMonitor`: [Trace what the actors are doing](https://github.com/devlaam/Leucine/wiki/ActorMonitor)
 
 
 ### Advanced use
