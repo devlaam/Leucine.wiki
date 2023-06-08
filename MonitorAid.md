@@ -102,7 +102,7 @@ There are two important parameters that need to be set as well:
 ```
 So you learn that probing is automatically started normally. Usually this is what you
 want. However, there can be circumstances that the focus of interest lies further
-away in time, and you do not want to see alL the stuff in between. Then it can be
+away in time, and you do not want to see all the stuff in between. Then it can be
 handy to switch off the probing in the constructor by calling `probing(false)`
 only to be switched on when a certain message comes in for example.
 
@@ -111,7 +111,7 @@ messages should be traced. As described there are two levels of tracing, and
 the tracing can of course be completely turned off `tracing = Tracing.Disabled`,
 in which case only actor metrics are collected. In short, with tracing
 fully enabled `tracing = Tracing.Enabled`, every message occurrence is
-captured and reported with time stamp. This can be handy to exactly reconstruct
+captured and reported with a time stamp. This can be handy to exactly reconstruct
 what is going on to find a particular problem, but also can be quite overwhelming.
 
 #### Examples of tracing
@@ -329,7 +329,7 @@ tock = 9
 tick = 10
 tock = 11
 ```
-which you can observer [here in Scastie](https://scastie.scala-lang.org/devlaam/hOzY0vpVSTGxAdK9pBvbwQ/4)
+which you can observe [here in Scastie](https://scastie.scala-lang.org/devlaam/hOzY0vpVSTGxAdK9pBvbwQ/4)
 
 Now we add the debugging, and must modify the class with the following items to get the actor 'under surveillance':
 - add a parameter to the class `Ticker` (this is optional of course)
