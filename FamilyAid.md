@@ -1,6 +1,6 @@
 ## `FamilyAid`: Actors within a hierarchical structure
 
-**Text compliant with Leucine version 0.4.3**
+**Text compliant with Leucine version 0.5.x**
 
 ### Introduction
 
@@ -66,7 +66,7 @@ class Tree(name: String, val parent: Option[Tree]) extends AcceptActor(Tree,name
   private def newChild(i: Int) = Tree(s"F$i",Some(this))
 
   /* Handle the incoming letters. */
-  final protected def receive(letter: Letter): Unit = letter match
+  final protected def receive(letter: Letter, sender: Sender): Unit = letter match
     /* This message creates <width> new children for this actor. */
     case Tree.Create(width,level) =>
       /* Create 'width' number of new children. */
@@ -119,7 +119,7 @@ object Main :
     Thread.sleep(200)
 ```
 We kept the number children per level and the numbers of levels low to
-ensure a manageable output. See in Scastie that [this results in](https://scastie.scala-lang.org/C14lIOuJTpqadjDWr6afug):
+ensure a manageable output. See in Scastie that [this results in](https://scastie.scala-lang.org/devlaam/dUfEnYLPTpSDNXjf4lHHTQ/1):
 ```
 Created F0
 Created F0.F1
