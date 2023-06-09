@@ -75,6 +75,7 @@ in and outs of this process.
 
 * `ActorGuard`: [Lifetime management of all actors](https://github.com/devlaam/Leucine/wiki/ActorGuard)
 * `Actor.Stop`: [Different ways to stop an actor](https://github.com/devlaam/Leucine/wiki/ActorStop)
+* `Actor.Mail`: [Catch unhandled messages](https://github.com/devlaam/Leucine/wiki/Unhandled)
 * `ActorMonitor`: [Trace what the actors are doing](https://github.com/devlaam/Leucine/wiki/ActorMonitor)
 
 
@@ -84,12 +85,3 @@ in every day use. Nevertheless these need to be discussed to be complete.
 
 * `ActorContext`: [Choose from `system,` `emulated` or roll your own](https://github.com/devlaam/Leucine/wiki/ActorContext)
 * `SystemParameters`: [Use `DefaultParameters` of roll your own](https://github.com/devlaam/Leucine/wiki/SystemParameters)
-
-
-### Tips, tricks and limitations
-Putting this library to good use sometimes is, also for me as author, a challenge. In this part
-some tips and tricks and limitations will be collected over due time for all to benefit.
-I welcome your experiences as well.
-
-* [Actors in disguise](https://github.com/devlaam/Leucine/wiki/Disguise) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
-* [Unhandled messages](https://github.com/devlaam/Leucine/wiki/Unhandled) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
