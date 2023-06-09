@@ -82,8 +82,8 @@ in and outs of this process.
 Some possibilities of this actor system are not yet discussed and are also not relevant
 in every day use. Nevertheless these need to be discussed to be complete.
 
-* `ActorContext`: [Choose from `system,` `emulated` or roll your own](https://github.com/devlaam/Leucine/wiki/ActorContext) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
-* `SystemParameters`: [Use `DefaultParameters` of roll your own](https://github.com/devlaam/Leucine/wiki/SystemParameters) $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
+* `ActorContext`: [Choose from `system,` `emulated` or roll your own](https://github.com/devlaam/Leucine/wiki/ActorContext)
+* `SystemParameters`: [Use `DefaultParameters` of roll your own](https://github.com/devlaam/Leucine/wiki/SystemParameters)
 
 
 ### Tips, tricks and limitations
