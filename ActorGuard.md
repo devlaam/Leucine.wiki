@@ -91,3 +91,26 @@ def get(path: String)(using context: ActorContext): Option[Actor]
 It will return the actor if it exists, but the type will be an generic `Actor`. With
 this interface you can stop it, and get its activity, but that's about it. If you
 need to send a letter to it, do a match on the expected type.
+
+#### Catching unhandled letters.
+You can register a function at `ActorGuard.failed(..)` with the signature:
+```Scala
+/**
+ * Here you register a handler for failed messages. This includes all messages
+ * that are fused at sending, cause an exception that is not catched by the user,
+ * is unmatched (manually added) or is left over as unprocessed when the actor
+ * stops prematurely. The post handler can be called in any context, so the
+ * execution should be very brief. It is for logging, or post processing by
+ * sending it to an other actor. Nothing more. Define this handler at the
+ * beginning of your application and make sure it is only defined once.
+ **/
+def failed(post: Actor.Post => Unit): Unit
+```
+to get a report on all messages that were not regularly processed. This could be
+routed to a logger at the start of the application for example:
+```Scala
+ActorGuard.failed(post => logger.warn(post.full))
+```
+For more information on unhandled messages, see the page
+[Catch unhandled messages](https://github.com/devlaam/Leucine/wiki/Unhandled).
+

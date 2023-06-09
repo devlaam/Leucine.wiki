@@ -9,10 +9,13 @@ at least scan) the pages from the start, and for
 reference you can dive in at any spot.
 
 
-Note, these pages are work in process. Expected to be finished before June 15, 2023. These texts
-are updated to the latest release as soon as possible.
-Every page that is not yet ready carries the label $\textcolor{red}{ ^\mbox{\scriptsize{}TBC}}$
-or text $\textcolor{red}{\mbox{\scriptsize{}TO BE COMPLETED}}$
+Note, these pages are now ready and reflect the state of
+art for Leucine version 0.5.x, sometimes with minor differences.
+If a new version appears, these texts
+will updated to the latest release as soon as possible.
+Every page that is under construction or may be outdated carries the
+label $\textcolor{red}{ ^\mbox{\scriptsize{}PAC}}$
+or text $\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$
 
 ### Introduction
 Start here if you are new to actors or want to know what the Leucine has to offer.
