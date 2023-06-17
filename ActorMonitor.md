@@ -1,6 +1,6 @@
 ## `ActorMonitor`: Trace what the actors are doing
 
-**Text compliant with Leucine version 0.5.x**
+**Text compliant with Leucine version 0.5.x, x>0**
 
 ### Introduction
 The behavior in small actor systems is usually simple enough
@@ -13,27 +13,31 @@ letters are send where, in which order etc. The second,
 usually during operations is runtime information. Which
 actors are very busy, maybe overloaded, how many messages
 are processed, are there any messages lost etc. To obtain
-this information the `ActorMonitor` is present.
+this information the `GlobalMonitor` is present.
 
 [We already saw](https://github.com/devlaam/Leucine/wiki/MonitorAid)
-we need to mixin `MonitorAid` to be able
-go make use of the monitor capabilities. Here we discuss
-to possibility to monitor a larger (or all) you actors
-with the `GlobalMonitor`.
+we need to mixin `MonitorAid` to be able go make use of the monitor capabilities.
+There we used an instance of `LocalMonitor`
+to keep the information local. Here we discuss
+to possibility to monitor a larger (or all) your actors
+with the `GlobalMonitor`. Both `LocalMonitor` and `GlobalMonitor`
+implement the trait `ActorMonitor`.
 
 Note that you may very well define several different instances
 of your own `Monitor` which is extended from `GlobalMonitor`
 and use them on different actor groups. Here we will limit
-ourselves to one instance only.
+ourselves to one instance only. Contrary to the `LocalMonitor`,
+instanced of the `GlobalMonitor` are designed to be used for
+more actors.
 
 
 ### Mixin `MonitorAid` with a `GlobalMonitor`
 
-The `GlobalMonitor` is not an object, but an abstract class
+The `GlobalMonitor` is not a class, but an abstract class
 you must override with your own implementation, contrary
-to the `LocalMonitor` that you can use directly. Most features
-that you do not need can be ignored (they are implemented with
-empty methods), but two fields are obligatory:
+to the `LocalMonitor` that you can use directly. Here the
+`probeInterval` is a field you must implement by overriding. The
+same holds true for `tracing`:
 ```Scala
   /**
    * This is the public setting of tracing. Every actor has it personal setting as well.
@@ -58,10 +62,10 @@ empty methods), but two fields are obligatory:
    * applications and maybe 1 minute for servers. */
   def probeInterval: FiniteDuration
 ```
-Here we see the tracing again, without a default implementation, so you must choose one of
+Here tracing does not have a default implementation, so you must choose one of
 `Tracing.Disabled`, `Tracing.Default` or `Tracing.Enabled`, and the `probeInterval`.
-The latter now is not a class parameter but a field you may, if you want, to adapt during
-usage. The same applies to the value of `tracing` by the way.
+Both fields may be changed, if you want, during usage. This can be handy to
+zoom in on a particular problem you want to isolate.
 
 The minimal implementation could look something like this:
 ```Scala
@@ -86,47 +90,63 @@ val globalMonitor = new Monitor
 Here we make use of a build in report method that does some basic
 displaying for us. This report method has the following signature:
 ```Scala
-/** Create a full report to a given string writer */
-def report(writeln: String => Unit, samples: Boolean, posts: Boolean, traces: Boolean): Unit =
+  /**
+   * Create a full report to a given string writer. Contains only the present data. Note, since this
+   * action is performed outside the the probe loop, data may not be entirely consistent. If this is
+   * needed, act upon the Trigger callbacks. This is typically used for small actor systems at the
+   * end of the applications lifetime. */
+  def report(writeln: String => Unit, showSamples: Boolean, showPosts: Boolean, showTraces: Boolean): Unit
 ```
 so with a few switches we can get a result quickly, without having to implement many
 callback functions. The output is routed to the `writeln` function, which we choose
 to be `println` in our extension `Monitor`. The `show` method is only there to
-server as an example. In larger systems, you may want to hook to the separate
+server as an example. In larger systems, you may want to register separate
 callback methods that are also present in `GlobalMonitor`:
 ```Scala
-  /**
-   * Callback function that reports that a new actor was added to the table. Returns a snapshot
-   * of the table, directly after this event. Override this method to make this event visible. */
-  def added(path: String, samples: Map[String,Record]): Unit
+/**
+ * Add a new trigger to the trigger event list. When new probe data on the system becomes available
+ * all triggers are called in random order. Each trigger receives the same copy of the Probed,
+ * containing the latest snapshot of data. Each trigger may return one or more purge flags to
+ * cleanup the collected data in the monitor. The combination of these flags (or-ed) is applied.
+ * If tracing is active, it is advised to at least clear all tracing each time. */
+def register(trigger: Trigger): Unit
 
-  /**
-   * Callback function that reports that an actor was removed from the table. Returns a snapshot
-   * of the table, directly after this event. Override this method to make this event visible. */
-  def removed(path: String, samples: Map[String,Record]): Unit
+/** Remove one or more triggers from the trigger set. */
+def remove(trigger: Trigger *): Unit
 
-  /**
-   * Callback function that reports that new samples of an actor were added to the table. Returns a
-   * snapshot of the table, directly after this event. Override this method to make this event visible. */
-  def sampled(path: String, samples: SortedMap[String,Record]): Unit
-
-  /**
-   * Callback function that reports that posts of an actor were added to the table. Returns a snapshot
-   * of the counting on the posts, directly after this event. Override this method to make this event
-   * visible. */
-  def posted(path: String, posts: SortedMap[Post,Long]): Unit
-
-  /**
-   * Callback function that reports that new traces of an actor were integrated to the traces log. They
-   * do not need to be consecutive. minTime is the lowest time index to change. Returns a snapshot
-   * of the whole trace log, directly after this event. Below minTime, there will be no changes.
-   * Override this method to make this event visible. */
-  def traced(path: String, minTime: Long, traces: SortedSet[Trace]): Unit
-
+/** Remove all triggers from the trigger set. */
+def removeAll(): Unit
 ```
-In the library, these are all implemented with an empty routine ` = ()`, so you need to override them
-to make use of them. Note they may be called very often in a large actor system. In a future version
-we will provide independent access to the collected information.
+where the signature of `Trigger` is:
+```Scala
+object GlobalMonitor :
+
+  /**
+   * Type used for triggers. Each trigger receives a snapshot of all collected data
+   * and must return its intentions for clearing that data. */
+  type Trigger = Probed => Iterable[Purge]
+
+  /** Case class returned to you which contains a snapshot of all collected data. */
+  case class Probed(samples: SortedMap[String,ActorMonitor.Record], posts: SortedMap[Actor.Post,Long], traces: SortedSet[MonitorAid.Trace])
+
+  /** Possible cleaning operations after processing the trigger. */
+  enum Purge :
+    /* Clears all actors from the samples list active or not. Active actors will quickly be reloaded.  */
+    case Samples
+    /* Clears all inactive actors from the samples list. This resets the incarnation counter on non worker actors. */
+    case Inactive
+    /* Clears all inactive workers from the samples list. Since workers are never reused, their number can increase endlessly. */
+    case Workers
+    /* Clear all posts. A post is a counter for a message. The number of different posts usually does not increase endlessly, the counters do. */
+    case Posts
+    /* Clear all traces. A trace reports a certain action in the system. The number of traces keeps increasing. */
+    case Traces
+```
+It is possible to register multiple triggers as to process different pieces of information in different
+parts of the code. All trigger callbacks receive exactly the same information and clearing is done
+at the very end, based on the returned `Purge` of each call. It is advisable to at least clear
+the traces if they are collected, for their number grows fast, and may lead to an out-of-memory
+exception in the end.
 
 
 ### The Tree example with global monitor
@@ -408,7 +428,7 @@ time=223243176, nr=140, action=Accepted,  from=F0.F1,       to=F0,          mail
 time=223264569, nr=141, action=Completed, from=F0.F1.F1,    to=F0.F1,       mail=Processed, letter=Backward
 time=223281755, nr=142, action=Initiated, from=F0.F1.F2,    to=F0.F1,       mail=Received,  letter=Backward
 time=223319350, nr=143, action=Completed, from=F0.F1,       to=F0,          mail=Processed, letter=Backward
-time=223392468, nr=144, action=Accepted, from=F0.F1,        to=F0,          mail=Received,  letter=Backward
+time=223392468, nr=144, action=Accepted,  from=F0.F1,       to=F0,          mail=Received,  letter=Backward
 time=223411071, nr=145, action=Completed, from=F0.F1.F2,    to=F0.F1,       mail=Processed, letter=Backward
 time=223418991, nr=146, action=Initiated, from=F0.F2,       to=F0,          mail=Received,  letter=Backward
 time=223491459, nr=147, action=Completed, from=F0.F2,       to=F0,          mail=Processed, letter=Backward
