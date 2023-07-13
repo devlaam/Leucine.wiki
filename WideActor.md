@@ -135,7 +135,10 @@ the `State` here. See below.
 
 #### Define states for the different partial functions.
 In Leucine the `receive` method is an ordinary method and not a partial
-function. The concept of `become` is not present. So how do we go about?
+function. We can use the `ProcessAid` to distribute the single `receive` method
+over self defined partial functions, see the page
+[ProcessAid](https://github.com/devlaam/Leucine/wiki/ProcessAid) for the example.
+But here we want to stick to one  `receive` method. So how do we go about?
 One solution is to ignore this difference and simply put all the handling
 in one method for `PingActor`, just as is done in `PongActor`. In this case
 that would work, but we must also be prepared for the general case.
