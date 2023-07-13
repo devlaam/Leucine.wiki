@@ -68,7 +68,7 @@ what you really need.
 * `FamilyAid`: [Actors within a hierarchical structure](https://github.com/devlaam/Leucine/wiki/FamilyAid)$\textcolor{red}{ ^\mbox{\scriptsize{}PAC}}$
 * `StashAid`: [Save received letters for later processing](https://github.com/devlaam/Leucine/wiki/StashAid)
 * `ProtectAid`: [Keep mailboxes of manageable size](https://github.com/devlaam/Leucine/wiki/ProtectAid)
-* `ProcessAid`: [Reading letters with partial functions](https://github.com/devlaam/Leucine/wiki/ProcessAid)$\textcolor{red}{ ^\mbox{\scriptsize{}PAC}}$
+* `ProcessAid`: [Reading letters with partial functions](https://github.com/devlaam/Leucine/wiki/ProcessAid)
 * `MonitorAid`: [Defining what is traced](https://github.com/devlaam/Leucine/wiki/MonitorAid)
 
 

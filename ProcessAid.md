@@ -14,8 +14,8 @@ switch between the different partial function implementations with the method `b
 If you are migrating code from Akka to Leucine, or if you just like the particular
 approach with partial functions, you can activate this as well with a `Process` mixin.
 Which, that depends on the actor used, due to their different type signatures. To each
-(viable) actor type a `Process` mixin exists.
-
+(viable) actor type a `Process` mixin exists, with the not so creative names:
+`WideProcess`, `AcceptProcess`, `SelectProcess` and `RestrictProcess`.
 
 ### Using partial functions
 When a `Process` mixin used, the `receive` method is no longer available, and the
@@ -68,8 +68,8 @@ protected def process[Sender <: Accept]: Process[Sender] =
     switch(new Process.Replace { def process[Sender <: Accept] = teardown } )
 ```
 the syntax presented here is obligatory, for Scala does not support
-polymorphic function objects, thus we pass the generic function via an
-object. The following options are available:
+polymorphic function objects, thus we pass the generic function via a
+newly created object. The following options are available:
 ```Scala
 /**
  * Action to replace the current process by a new one. If this is the first 'new' process
@@ -107,14 +107,14 @@ is replaced by the instruction to mixin `ProcessAid`:
 1. Derive all letters from `Actor.Letter[Actor]`
 2. Define companion objects for each actor.
 3. Derive all actors from `WideActor`
-4. Mixin `ProcessAid` and rewrite the become calls.
+4. Mixin `RestrictProcess` and rewrite the `become` calls.
 
 
 The `PingActor` can now become Stateless again (meaning we have not defined an
-explicit `State`, internally there is the state of the active process of course),
+explicit `State`, internally there is the state of the active `process` of course),
 and we get:
 ```Scala
-class PingActor extends RestrictActor(PingActor) :
+class PingActor extends RestrictActor(PingActor), RestrictProcess :
 
   /* It is good custom to give each partial function a descriptive name
    * otherwise every method is called process somehow ;) */
@@ -128,14 +128,14 @@ class PingActor extends RestrictActor(PingActor) :
 
   def waitForPong[Sender <: Accept]: Process[Sender] =
     case (PingActor.Pong, source: PongActor) =>
-      println("PingActor received Pong")
+      println("Ping received Pong")
       source ! PongActor.Ping
       switch(new Process.Replace { def process[Sender <: Accept] = waitForStop } )
 
   def waitForStop[Sender <: Accept]: Process[Sender] =
+    case (PingActor.Stop, source: Anonymous) =>
       println("Ping received Stop")
       stop(Actor.Stop.Direct)
-
 
 object PingActor extends RestrictDefine, Stateless :
   type Accept = PongActor | Anonymous
@@ -144,7 +144,6 @@ object PingActor extends RestrictDefine, Stateless :
   case object Start extends Letter[PongActor]
   case object Stop  extends Letter[Anonymous]
 ```
+The complete application can been seen
+[here in Scastie](https://scastie.scala-lang.org/devlaam/rnMaYfopQYaxAGF8ENR8Bg/9).
 
-
-
-$\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$

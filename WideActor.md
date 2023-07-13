@@ -248,7 +248,7 @@ class PingActor extends RestrictActor(PingActor) :
       source ! PongActor.Ping
       WaitForPong
     case (PingActor.Pong, source: PongActor, WaitForPong) =>
-      println("PingActor received Pong")
+      println("Ping received Pong")
       source ! PongActor.Ping
       WaitForStop
     case (PingActor.Stop, _, WaitForStop) =>

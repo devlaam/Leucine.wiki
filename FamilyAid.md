@@ -217,9 +217,10 @@ definitions for these types:
 ```
 
 If you have `FamilyBranch` as well there are more flavors to choose from:
-* `FamilyBranch`  => `FamilyBranchRelay(familyDefine)`, `FamilyBranchRelayed` or `FamilyBranchRelayRelayed(familyDefine)`
+* `FamilyBranch` => `FamilyBranchRelay(familyDefine)`, `FamilyBranchRelayed` or `FamilyBranchRelayRelayed(familyDefine)`
 
 Since i am not yet satisfied with the design on this point, and changes are to be expected,
-no examples will be presented here, and refer to the Scala documentation at
+no examples will be presented here for now. Refer to the Scala documentation at
 those methods for the moment.
 
+$\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$
