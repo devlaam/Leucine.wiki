@@ -84,7 +84,7 @@ class Tree(name: String, val parent: Option[Tree]) extends AcceptActor(Tree,name
       val relayed = relayAll(Tree.Forward)
       /* In case there were no children to accept the message, we are at the
        * end of the structure and start the traversal backwards. */
-      if relayed == 0 then parent.map(_ ! Tree.Backward)
+      if relayed == 0 then parent.foreach(_ ! Tree.Backward)
     /* This message will travel backward through the tree structure. */
     case Tree.Backward =>
       /* Report that we are in the backward traversal. */
@@ -92,7 +92,7 @@ class Tree(name: String, val parent: Option[Tree]) extends AcceptActor(Tree,name
       /* If we still have a parent, continue the backward traversal. If not,
        * we reached the root, we subtract one from the returns. When returns
        * hit zero, the traversal is complete and we may finish.*/
-      parent.map(_ ! Tree.Backward)
+      parent.foreach(_ ! Tree.Backward)
 
   /* Report that the actor was created. */
   write("Created")
@@ -193,16 +193,15 @@ a special mixin is needed per level. These are:
 * `FamilyBranch`: For the actors that have a parent, as well as some children
 * `FamilyLeaf`: For the actors that do not (may not) have children.
 
-On each actor you can define your only `Accept` type and `Letter` type as with other
+On each actor you can define your own `Accept` type and `Letter` type as with other
 actors. Sending from parent to child is then possible like sending messages between
 two unrelated actors: with type matching.
 
-If you need to relay messages from one actor to one or more of its children, based
-on the name for example so preparations must be made. First of all, this is only
-possible for letters that are accepted on their type by both parent and the targeted
-children. And which letters these that are, must also be explicitly be defined
-in the definition of the mixin at the parent and at the child. In case we have only one
-level this would required the changes:
+If you need to relay messages from the parent to one or more of its children, based
+on the name for example (so not directly to the instance), some preparations must be made.
+The relayed letters must be present the letter definitions of all children, and be explicitly
+defined in the definition of the mixin at the parent. In case we have only one
+level this would require the changes:
 
 * `FamilyRoot`  => `FamilyRoot(familyDefine)`
 * `FamilyLeaf`  => `FamilyLeafRelayed`
@@ -215,9 +214,19 @@ definitions for these types:
   type FamilyCommon <: FamilyAccept
   type MyFamilyLetter[Sender >: FamilyCommon <: FamilyAccept] <: Actor.Letter[Sender]
 ```
+Note that, if you want to send such messages from an other actor to the parent first,
+these must of course also be part of the letter definitions of the parent. This is
+not automatically the case.
 
 If you have `FamilyBranch` as well there are more flavors to choose from:
 * `FamilyBranch` => `FamilyBranchRelay(familyDefine)`, `FamilyBranchRelayed` or `FamilyBranchRelayRelayed(familyDefine)`
+
+depending on the situation regarding relaying messages and/or receiving relayed messages.
+
+The children should all be the same actor type if relaying is used, and the parent can be
+different. But it is easier if parent and children actor types are equal as well, since
+you may than use the `ActorDefine` of the parent as `FamilyDefine` for the children. The
+`FamilyCommon` will be correctly defined.
 
 Since i am not yet satisfied with the design on this point, and changes are to be expected,
 no examples will be presented here for now. Refer to the Scala documentation at

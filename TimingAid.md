@@ -43,12 +43,12 @@ methods at our disposal are:
 protected def post[Sender >: This <: Accept](letter: MyLetter[Sender], delay: FiniteDuration, anchor: Object = this): Boolean
 
 /**
- * Stop a scheduled letter, after dump() it is guaranteed that no letters will arrive on this
+ * Stop a scheduled letter, after clearTiming() it is guaranteed that no letters will arrive on this
  * anchor, even if the timer has already expired during execution of this letter. */
-protected def dump(anchor: Object = this): Unit
+protected def clearTiming(anchor: Object = this): Unit
 
 /** Stop all timers and make sure no delayed letters arrive any more */
-protected def dumpAll(): Unit = eventsCancel()
+protected def clearAllTiming(): Unit = eventsCancel()
 ```
 where it is assumed these methods are called during the execution of
 a letter. You may ignore the type signatures for now, usually they
@@ -104,7 +104,7 @@ timer in this actor only. If you have a need for more timers,
 each should be given a separate anchor, otherwise the second
 timer will overwrite the first. The anchors are required as
 reference should you want to cancel a timer before hand with
-`dump(anchor)`. The anchor can be any object, the default anchor
+`clearTiming(anchor)`. The anchor can be any object, the default anchor
 is `this`.
 
 
@@ -375,7 +375,7 @@ class Listener extends SelectActor(Listener,"server"), TimingAid, FamilyRoot, Lo
       Logger.info("Listener Termination Request")
       /* Cancel the expectation for a new connection.
        * BTW, this is automatic in stopDirect, for illustration only. */
-      dump(expectationAnchor)
+      clearTiming(expectationAnchor)
       /* Stop the actor. */
       stop(Actor.Stop.Direct)
 
