@@ -5,7 +5,7 @@
 ### Introduction
 
 With `AcceptActor` we are able to receive messages from any other
-actor. Most of the times, this is to broad a allowance. It would
+actor. Most of the times, this is to broad an allowance. It would
 be better if we are able to select where the letters are coming
 from on the receiving side. `SelectActor` is exactly made for that
 purpose. It allows you to limit the types of the letters, as
@@ -133,11 +133,9 @@ class Server extends SelectActor(Server,"server") :
 When a new connection request comes in, the work is passed to a
 provider actor which is created on the fly and stored in the
 list of providers. On every connection request we also tickle
-all providers for some action.
-
-When a termination request comes in, we stop all providers
-by calling a direct stop on them and subsequently stop
-ourselves.
+all providers for some action. When a termination request comes in,
+we stop all providers by calling a direct stop on them and subsequently
+stop ourselves.
 
 That's about it. Of course, we could make this more fancy,
 with timers etc, but that's for an other chapter.

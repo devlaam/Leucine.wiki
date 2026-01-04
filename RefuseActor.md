@@ -19,7 +19,7 @@ thread. But we do not want the user to manually start
 threads. So that is where the `RefuseActor` comes into
 play. It cannot receive any letters, but will complete
 calculation intensive work in a special thread. You can
-even dived the work into blocks so that the work can
+even divide the work into blocks so that the work can
 be interleaved with other tasks. It further more has
 the usual `started` and `stopped` callback methods.
 
@@ -41,8 +41,8 @@ is simulated to take 1 second.
 <p align="center"><img src="https://github.com/devlaam/Leucine/wiki/images/RefuseActor.svg"></p>
 
 We need one Server actor that accepts requests and constructs
-a worker actor, called Primer, for each request. The Primer report
-to the server when ready and are subsequently destroyed. Many
+a worker actor, called Primer, for each request. The Primer reports
+to the server when ready and is subsequently destroyed. Many
 requests can be handled in parallel.
 
 #### `Primer` Actor
@@ -233,7 +233,7 @@ object Main :
 ```
 Unfortunately we cannot use `SrdIn.readLine` in Scastie, so we modified it somewhat to show the
 effect.  Also we shortened the waiting times to keep the load for Scastie reasonable.
-[See the result](https://scastie.scala-lang.org/devlaam/4PbwnZM3QbifwR4fYCLFTQ).
+[See the result](https://scastie.scala-lang.org/devlaam/mrjkEKKLRN6LEuU9UkyF0Q).
 
 If you test this yourself locally do not forget to put the preamble in
 ```Scala

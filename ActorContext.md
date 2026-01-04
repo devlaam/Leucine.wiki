@@ -54,7 +54,7 @@ together with the platform properties.
 Sometimes you want to be completely independent of the platform. To that
 end you can use an emulated version of the context:
 ```Scala
-given ActorContext = ActorContext.system
+given ActorContext = ActorContext.emulated
 ```
 
 It provides its own
@@ -72,8 +72,8 @@ your own `ActorContext.Implementation` it must at least  extend the traits:
 
 - `SystemParameters` to `MySystemParameters`: if needed add you own parameters to the existing ones.
 - `ActorContext` to `MyActorContext`: if needed add your own methods to the existing ones.
-- use one of `ContextImplementation` or `ContextEmulation`, defining your own is possible,
-  but if not for an entirely new platform it does not make much sense
+- use one of `ContextImplementation` or `ContextEmulation`. Defining your own is possible,
+  but if not for an entirely new platform it does not make much sense.
 
 Then you can define for example:
 ```Scala

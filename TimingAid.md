@@ -5,15 +5,15 @@
 ### Introduction
 Any system of services requires that
 events happen on a certain moment, or that events from
-the outside, that occur at unpredictable moments are
+the outside, that occur at unpredictable moments, are
 being acted upon. This facilities are provided by the
-`TimingAid`, which can be mixed in into you actor class definition.
+`TimingAid`, which can be mixed in into your actor class definition.
 In two examples we will show how this can be done.
 
-The general design is that, an event, whether caused
+The general design is that an event, whether caused
 by an external I/O event or an expiring timer, will
 send a letter to the actor itself. This letter is user
-defined, and in the actor must explicitly be allowed
+defined, and the actor must explicitly be allowed
 to receive letters from itself (except the
 `AcceptActor` which accepts letters from any actor,
 so also from itself).
@@ -29,8 +29,8 @@ anchor is simply an object.
 Let us look at a practical example. Remember the application
 [Time Server](https://github.com/devlaam/Leucine/wiki/SelectActor#time-server-for-multiple-connections)
 that acted as an example for the `Select Actor`?
-That application server the time only when a new connection
-came in. Let us transform it such, that is automatically
+That application served the time only when a new connection
+came in. Let us transform it such, that it automatically
 provides the time on each connection in some interval. The
 methods at our disposal are:
 ```Scala
@@ -122,7 +122,7 @@ object Server extends SelectDefine, Stateless :
   /* Letter that indicates the connection is over. */
   case object Terminate extends Letter
 ```
-Notice we must accept here messages from ourselves as well. Furthermore we
+Notice we must accept messages from ourselves as well. Furthermore we
 extended the definition of `Connect` to hold the interval time for
 each new connection.
 
@@ -259,7 +259,7 @@ exit
 sbt:scala3>
 ```
 For the [demonstration in Scastie](https://scastie.scala-lang.org/4Rbos6qUQMqMTAiO3X1uRQ)
-we predefined this input and reduced the runtime by an order to save resources.
+we predefined this input and reduced the runtime to save resources.
 
 
 ### Letters send due to an event
@@ -294,8 +294,8 @@ discussed above, but this one serves the time messages over a TCP
 socket. For the Native implementation of the server socket there
 is no other option then to use a blocking Java socket. Since this would
 exhaust our thread pool quickly if left unchanged, we choose to implement
-a timeout of 1ms and probe it using `expect`. The server class (here called
-`Listener` now reads:
+a timeout of 1ms and probe it using `expect`. The server class (called
+`Listener` here), now reads:
 ```Scala
 /* This class captures the incoming connection an creates a new actor for each. It is derived from
  * SelectActor since we have few letters, with dual use. As a best practice we define the letters Listener

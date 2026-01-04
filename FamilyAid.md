@@ -12,7 +12,7 @@ when one of the services stops, the others do not serve
 any purpose any more. In that case it might be handy to
 bring them together as a family. In a family a parent
 keeps track of all the children and when the parent
-die so do all the children (a bit unnatural perhaps).
+dies so do all the children (a bit unnatural perhaps).
 This shutdown is performed in a well defined, organized
 fashion. Also, it is possible to send messages to all
 children at once, or address a child based on the name.
@@ -20,7 +20,7 @@ children at once, or address a child based on the name.
 The families come in two categories. The most simple is the
 family tree: `FamilyTree`, where each member is able to receive the
 same messages, so its easy to pass them down the tree.
-It takes away some of the type rigor of course
+It takes away some of the type rigor of course.
 The other category consists of a set of three
 types mixins: `FamilyRoot`, `FamilyBranch` and
 `FamilyLeaf`. These come in different flavors
@@ -30,7 +30,7 @@ use a little less straight forward.
 
 #### The Family Tree
 
-An actor becomes part of a family tree by mixin in `FamilyTree`.
+An actor becomes part of a family tree by mixing in `FamilyTree`.
 It is required to supply the type of the actor itself as type
 parameter. All members of the actor tree are instances of this
 class. Since all actors except the root have a parent, the

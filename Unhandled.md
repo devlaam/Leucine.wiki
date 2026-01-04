@@ -32,8 +32,8 @@ In both cases the send method, with has the (actor dependent) signature:
 ```Scala
 /**
  * Send a letter, with the option to say who is sending it. Defaults to anonymous outside the context
- * of an actor and to self inside an actor. Returns if the letter was accepted for delivery. Note, this
- * does not mean it also processed. In the mean time the actor may stop. */
+ * of an actor and to self inside an actor. Returns if the letter was accepted for delivery. Note,
+ * this does not mean it also processed. In the mean time the actor may stop. */
 def send(letter: Letter, sender: Sender): Boolean
 ```
 will return false. So a proper designed actor system will have to check
@@ -48,16 +48,17 @@ because the actor is stopped from the outside with `Stop.Direct`.
 In that case the `stopped(..)` callback, which has the signature:
 ```Scala
   /**
-   * Called before actor deactivation and guaranteed after the last message is processed. If there were
-   * any unprocessed messages in this actor at tear down, complete is false. These could be in the normal
-   * mailbox or on the stash, if present. Cause returns the last stop mode, so the cause of stopping
-   * this actor is known. In case of a actorContext shutdown this is NOT called, for this disruptively
-   * terminates all processing loops. It is however called when stop(...) is used, or when the actor
-   * is shutdown by a parent. The actor may still be around after this method is called, but will never
-   * accept new messages. The parent is still defined, when stopped() is executed (but may already
-   * stopped processing messages) but all the children will already be removed from the list, and their
-   * stopped() methods have already been called. Apart from the situation described above, you can rely
-   * on started() and stopped() to always come in pairs, even when no messages are processed at all. */
+   * Called before actor deactivation and guaranteed after the last message is processed. If there
+   * were any unprocessed messages in this actor at tear down, complete is false. These could be in
+   * the normal mailbox or on the stash, if present. It returns the last stop mode, so the cause of
+   * stopping this actor is known. In case of a actorContext shutdown this is NOT called, for this
+   * disruptively terminates all processing loops. It is however called when stop(...) is used, or
+   * when the actor is shutdown by a parent. The actor may still be around after this method is
+   * called, but will never accept new messages. The parent is still defined, when stopped() is
+   * executed (but may already stopped processing messages) but all the children will already be
+   * removed from the list, and their stopped() methods have already been called. Apart from the
+   * situation described above, you can rely on started() and stopped() to always come in pairs,
+   * even when no messages are processed at all. */
   protected def stopped(cause: Actor.Stop, complete: Boolean): Unit = ()
 ```
 will be called with `complete=false`. You will know that there were unprocessed messages, but
@@ -71,9 +72,10 @@ Now let us assume further the actor is left alone and the message finally
 arrives at the `receive(..)` method with the (actor dependent) signature:
 ```Scala
 /**
- * Implement this method in your actor to process the letters send to you. There sender contains a reference
- * to the actor that send the message. To be able to return an answer, you must know the original actor type.
- * This can be obtained by a runtime type match. Use the send method on the senders matched type.  */
+ * Implement this method in your actor to process the letters send to you. There sender contains a
+ * reference to the actor that send the message. To be able to return an answer, you must know the
+ * original actor type. This can be obtained by a runtime type match. Use the send method on the
+ * senders matched type.  */
 protected def receive(letter: Letter, sender: Sender): Receive
 ```
 and is split into the letter and sender for matching. It may happen that the
@@ -102,27 +104,29 @@ But of course this does not happen ;) and the letter gets processed by
 one of your match cases. This still can go haywire, and cause an exception
 or error. First of all, Leucine is not able to catch a Java `Error`, even
 if not fatal. If such behavior is expected, please `try .. catch` them using
-custom code. If not, this causes the execution to halt. But it a Java
+custom code. If not, this causes the execution to halt. But if a Java
 `Exception` occurs, it is caught by the processLoop executor and that
 calls the `except` callback method with the (actor dependent) signature:
 ```Scala
 /**
- * Override this in your actor to process exceptions that occur while processing the letters. The default implementation
- * is to ignore the exception and pass on to the next letter. The letter itself will be filed as Unreadable at the ActorGuard.
- * The size is the total number of exceptions this actor experienced. You may decide to:
+ * Override this in your actor to process exceptions that occur while processing the letters.
+ * The default implementation is to ignore the exception and pass on to the next letter. The
+ * letter itself will be filed as Unreadable at the ActorGuard. The size is the total number
+ * of exceptions this actor experienced. You may decide to:
  * (1) Stop the actor, by calling stop(Actor.Stop.Direct) inside the handler.
  * (2) Continue for all or certain types of exceptions.
  * (3) Inform the parent if part of a family...
- * This can all be defined in this handler, so there is no need to configure some general actor behavior. If actors
- * can be grouped with respect to the way exceptions are handled, you may define this in your CustomAid mixin, for
- * example, just log the exception. Runtime errors cannot be caught and bubble up. */
+ * This can all be defined in this handler, so there is no need to configure some general actor
+ * behavior. If actors can be grouped with respect to the way exceptions are handled, you may
+ * define this in your CustomAid mixin, for example, just log the exception. Runtime errors cannot
+ * be caught and bubble up. */
 protected def except(letter: Letter, sender: Sender, cause: Exception, size: Int): Unit
 ```
 If you do not implement this method, the message exception is filed as unhandled, and
 saved for later inspection, see below. If you do, the processing of this letter is
 completed as far as Leucine is concerned.
 
-To conclude, we do expect the letter to be processing without exceptions of course.
+To conclude, we do expect the letter to be processed without exceptions of course.
 This also completes the chain of events for Leucine.
 There are no more cases in which a problem can arise, a complete system failure left aside.
 

@@ -8,7 +8,7 @@ operation which should not completely fixed by the library designer.
 On the other hand, as a user of the library you do not want to
 set or think of them all the time, certainly not at first use.
 You expect the designer to provide you with reasonable defaults
-and rightfully so. There parameters are collected in the trait
+and rightfully so. These parameters are collected in the trait
 `SystemParameters`. Normally you safely ignore these and expect
 they to 'the right thing' but given the fact that you have
 reached this page, you might want to start playing with them.
@@ -68,7 +68,7 @@ For example, the new `SystemParameters` object could be
 object MySystem extends SystemParameters :
   def traceln(s: => String): Unit     = println(s)  /* Trace the system */
   val idleThreadPause: FiniteDuration = 10.millis
-  val threadsPerCore: Int             = 1           /* Allow only one thread per code */
+  val threadsPerCore: Int             = 1           /* Allow only one thread per core */
   val workerPrefix: String            = "#"
   val familyPathSeparator: Char       = '.'
   val maxMailboxSize: Int             = 100         /* Not more than 100 messages in the box */
@@ -94,7 +94,7 @@ import s2a.leucine.actors.*
 object MySystem extends SystemParameters :
   def traceln(s: => String): Unit     = println(s)  /* Trace the system */
   val idleThreadPause: FiniteDuration = 10.millis
-  val threadsPerCore: Int             = 1           /* Allow only one thread per code */
+  val threadsPerCore: Int             = 1           /* Allow only one thread per core */
   val workerPrefix: String            = "#"
   val familyPathSeparator: Char       = '.'
   val maxMailboxSize: Int             = 100         /* Not more than 100 messages in the box */

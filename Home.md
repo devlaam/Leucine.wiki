@@ -14,7 +14,7 @@ art for Leucine version 0.5.x, sometimes with minor differences.
 If a new version appears, these texts
 will updated to the latest release as soon as possible.
 Every page that is under construction or may be outdated carries the
-label $\textcolor{red}{ ^\mbox{\scriptsize{}PAC}}$
+label $\textcolor{red}{ ^\mbox{\scriptsize{}PUC}}$
 or text $\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$
 
 ### Introduction
@@ -65,7 +65,7 @@ that is not a problem, but if large numbers of actors are needed, it is better t
 what you really need.
 
 * `TimingAid`: [Send letters later, or handle I/O](https://github.com/devlaam/Leucine/wiki/TimingAid)
-* `FamilyAid`: [Actors within a hierarchical structure](https://github.com/devlaam/Leucine/wiki/FamilyAid)$\textcolor{red}{ ^\mbox{\scriptsize{}PAC}}$
+* `FamilyAid`: [Actors within a hierarchical structure](https://github.com/devlaam/Leucine/wiki/FamilyAid)$\textcolor{red}{ ^\mbox{\scriptsize{}PUC}}$
 * `StashAid`: [Save received letters for later processing](https://github.com/devlaam/Leucine/wiki/StashAid)
 * `ProtectAid`: [Keep mailboxes of manageable size](https://github.com/devlaam/Leucine/wiki/ProtectAid)
 * `ProcessAid`: [Reading letters with partial functions](https://github.com/devlaam/Leucine/wiki/ProcessAid)
@@ -79,7 +79,7 @@ in and outs of this process.
 
 * `ActorGuard`: [Lifetime management of all actors](https://github.com/devlaam/Leucine/wiki/ActorGuard)
 * `Actor.Stop`: [Different ways to stop an actor](https://github.com/devlaam/Leucine/wiki/ActorStop)
-* `Actor.Mail`: [Catch unhandled messages](https://github.com/devlaam/Leucine/wiki/Unhandled)
+* `Actor.Mail`: [Catch unhandled letters](https://github.com/devlaam/Leucine/wiki/Unhandled)
 * `ActorMonitor`: [Trace what the actors are doing](https://github.com/devlaam/Leucine/wiki/ActorMonitor)
 
 

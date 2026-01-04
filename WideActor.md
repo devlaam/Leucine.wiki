@@ -229,7 +229,7 @@ Here we see the same letter unhandled as in the example with Akka,
 only the programmer has to be explicit about it.
 
 ### Conclusion
-In this example we treated then conversion of a short program from Akka
+In this example we treated the conversion of a short program from Akka
 untyped to Leucine with `WideActor`. The next step would be to eliminate the
 `WideActor` in favor of the `SelectActor` or `RestrictActor`. That would bring the required
 robustness of typed Actors back. Just for reference that code is shown below.

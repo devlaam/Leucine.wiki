@@ -28,7 +28,7 @@ the main loop.
 <p align="center">
  <img src="https://github.com/devlaam/Leucine/wiki/images/ChatGRT.svg">
 </p>
-Observer that not every actor communicates with every other actor,
+Observe that not every actor communicates with every other actor,
 and not all actors use every letter of each actor. BTW, not all messages
 send around need to be a separate letter class, there can be reuse of
 letters. This will all be explained below.
@@ -65,7 +65,7 @@ send.
 
 After it is clear which actors may receive an process, the
 implementation of the receive methods will be an straightforward
-task
+task.
 
 
 #### Receive the letters
@@ -95,7 +95,7 @@ object Text extends RestrictDefine, Stateless :
   /* Letter that verifies if the user was allowed. */
   case class User(name: String, allow: Boolean) extends Letter[Access]
 ```
-Observer that the `Lipsum` letter will only be accepted when originating from the
+Observe that the `Lipsum` letter will only be accepted when originating from the
 `Noise` or `Anonymous` senders, and that this is enforced by the type. Likewise
 only the `Access` actor may send the message `User` to the `Text` actor.
 

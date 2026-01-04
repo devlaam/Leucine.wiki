@@ -3,7 +3,7 @@
 **Text compliant with Leucine version 0.5.x**
 
 ### Introduction
-If the application contains may actors things may behave in an unexpected manner.
+If the application contains many actors things may behave in an unexpected manner.
 In such a situation some insights in the system are required.  But also
 during normal operation it is nice to actually see everything runs
 as designed. In order to facilitate the user here, the `MonitorAid` is

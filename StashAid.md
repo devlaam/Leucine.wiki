@@ -7,7 +7,7 @@
 The messages that enter the mailbox appear in (pseudo) random
 order. The only situation where there is certainty about the
 order, is when two messages originate from the same actor
-and are send directly to the mailbox. They will keep their
+and are send directly to the same mailbox. They will keep their
 order.
 
 However, in the processing a certain order may be required,

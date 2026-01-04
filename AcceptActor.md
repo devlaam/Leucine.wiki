@@ -105,7 +105,7 @@ with some imports, the log entries can be shorted to `logger ! Message(Info,"Fir
 If you don't like the `!` operator, the `send` method is available as well. From the code:
 ```Scala
 /**
-   * Send a letter to the actor, no need to specify the sender. Returns if the letter was accepted
+   * Send a letter to the actor, no need to specify the sender. Returns true if the letter was accepted
    * for delivery. Note, this does not mean it also processed. In the mean time the actor may stop. */
   def send(letter: Letter, sender: Sender = Actor.Anonymous): Boolean
 ```
@@ -181,8 +181,8 @@ object Logger extends AcceptDefine :
   /* Print the logs up to now */
   case object Print extends Letter
 
-  /* The State holds to parameters, the number of errors until now
-   * in the current logging level. */
+  /* The State holds two parameters, the number of errors until now
+   * and the current logging level. */
   case class State(level: Level, errors: Int) extends Actor.State :
     def register(level: Level) = level match
       case Level.Error => copy(errors = errors + 1)

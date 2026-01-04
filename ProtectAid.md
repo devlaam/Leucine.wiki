@@ -26,7 +26,7 @@ a reactive stream.
 
 ### Protecting you actor.
 
-In order to protect you actor use the mixin `ProtectAid`. This
+In order to protect your actor use the mixin `ProtectAid`. This
 adds a field and a method that must be implemented.
 ```Scala
 /**
@@ -39,17 +39,17 @@ protected val protectLevel: Int
  * (full = true) and for when mailbox, stash and event queues are all depleted (full = false).
  * Each call happens only once, and you always receive an call signalling empty queues after a
  * a call with full=true was made and before the next call with full=true is made. When stop(Finish)
- * is called the call sizeAlarm(false) will come after the last letter is processed and but before
- * stopped() is called. When stop(Direct) is called, the sizeAlarm(true/false) may not come at all.
+ * is called the call protectAlarm(false,...) will come after the last letter is processed and but before
+ * stopped() is called. When stop(Direct) is called, the protectAlarm(true/false,...) may not come at all.
  * The size parameter reflects the total number of size alarms during the lifetime of the actor
  * up to now, this one included. */
-protected def protectAlarm(full: Boolean): Unit
+protected def protectAlarm(full: Boolean, size: Int): Unit
 ```
-With `protectLevel` you set a high level watermark that, if reached triggers the `protectAlarm(true)`
+With `protectLevel` you set a high level watermark that, if reached triggers the `protectAlarm(true,...)`
 callback. The message is not refused and still added to the mailbox. This also applies
 to each subsequent message, but the `protectAlarm` in not called again. The idea is that you
 implement a handler that prohibits the further sending of new messages to this actor,
-(where a few extra that cannot be stopped are not a problem) until `protectAlarm(false)`
+(where a few extra that cannot be stopped are not a problem) until `protectAlarm(false,...)`
 is called. The latter happens only when the actor has completely handled all messages left,
 including those that were posted after the alarm was raised.
 

@@ -24,7 +24,7 @@ with the `GlobalMonitor`. Both `LocalMonitor` and `GlobalMonitor`
 implement the trait `ActorMonitor`.
 
 Note that you may very well define several different instances
-of your own `Monitor` which is extended from `GlobalMonitor`
+of your own `Monitor` which extend `GlobalMonitor`
 and use them on different actor groups. Here we will limit
 ourselves to one instance only. Contrary to the `LocalMonitor`,
 instanced of the `GlobalMonitor` are designed to be used for
@@ -33,10 +33,9 @@ more actors.
 
 ### Mixin `MonitorAid` with a `GlobalMonitor`
 
-The `GlobalMonitor` is not a class, but an abstract class
-you must override with your own implementation, contrary
-to the `LocalMonitor` that you can use directly. Here the
-`probeInterval` is a field you must implement by overriding. The
+The `GlobalMonitor` is an abstract class you must override with your own
+implementation, contrary to the `LocalMonitor` that you can use directly.
+Here the `probeInterval` is a field you must implement by overriding. The
 same holds true for `tracing`:
 ```Scala
   /**
@@ -100,7 +99,7 @@ displaying for us. This report method has the following signature:
 so with a few switches we can get a result quickly, without having to implement many
 callback functions. The output is routed to the `writeln` function, which we choose
 to be `println` in our extension `Monitor`. The `show` method is only there to
-server as an example. In larger systems, you may want to register separate
+serve as an example. In larger systems, you may want to register separate
 callback methods that are also present in `GlobalMonitor`:
 ```Scala
 /**
