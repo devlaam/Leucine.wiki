@@ -1,6 +1,6 @@
 ## `ActorMonitor`: Trace what the actors are doing
 
-**Text compliant with Leucine version 0.5.x, x>0**
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 ### Introduction
 The behavior in small actor systems is usually simple enough
@@ -27,8 +27,8 @@ Note that you may very well define several different instances
 of your own `Monitor` which extend `GlobalMonitor`
 and use them on different actor groups. Here we will limit
 ourselves to one instance only. Contrary to the `LocalMonitor`,
-instanced of the `GlobalMonitor` are designed to be used for
-more actors.
+instances of the `GlobalMonitor` are designed to be used for
+multiple actors.
 
 
 ### Mixin `MonitorAid` with a `GlobalMonitor`
@@ -53,7 +53,7 @@ same holds true for `tracing`:
    * Setting this to Disabled will always prohibit tracing TraceFull of this actor,
    * and setting it to Default/Enabled leaves the fate in the hands of the personal setting.
    * The personal setting defaults to Tracing.Default. You must define this setting in
-   * you monitor. If unsure what to do, try Tracing.Disabled first. */
+   * your monitor. If unsure what to do, try Tracing.Disabled first. */
   def tracing: Tracing
 
   /**
@@ -72,19 +72,16 @@ The minimal implementation could look something like this:
  * that simple and only report the after the application has completed. In bigger applications
  * you might need to export the situation from time to time and purge the monitor to prevent
  * data structures from getting to large. */
-class Monitor extends GlobalMonitor :
+object Monitor extends GlobalMonitor :
   import MonitorAid.{Trace, Action, Tracing}
   /* Custom method to show the results obtained so far. Since this example only has one short
    * run the results are show at the end. */
   def show(samples: Boolean = false, postsAndTraces: Boolean = false): Unit = report(println,samples,postsAndTraces,postsAndTraces)
   /* This is a short running application, probe often */
   def probeInterval: FiniteDuration = 5.seconds
-  /* Global setting of tracing. Here we enable is for all actors. Since the personal setting is Default
+  /* Global setting of tracing. Here we enable it for all actors. Since the personal setting is Default
    * this should activate TraceCount and TraceFull. */
   def tracing = Tracing.Enabled
-
-/* This can be used in the different demonstrations */
-val globalMonitor = new Monitor
 ```
 Here we make use of a build in report method that does some basic
 displaying for us. This report method has the following signature:
@@ -154,7 +151,7 @@ In this simple example we explain how the monitor defined above can be used to
 [inspect the actor](https://github.com/devlaam/Leucine/wiki/FamilyAid)
 we defined in the `FamilyAid` example. We extend it with:
 ```Scala
-class Tree(name: String, val parent: Option[Tree]) extends AcceptActor(Tree,name), FamilyTree[Tree], MonitorAid(globalMonitor) :
+class Tree(name: String, val parent: Option[Tree]) extends AcceptActor(Tree,name), FamilyTree[Tree], MonitorAid(Monitor) :
 
   /* Show when the actor stops. */
   final protected override def stopped(cause: Actor.Stop, complete: Boolean) =
@@ -439,4 +436,4 @@ time=223615946, nr=152, action=Initiated, from=F0.F1,       to=F0,          mail
 time=223653427, nr=153, action=Completed, from=F0.F1,       to=F0,          mail=Processed, letter=Backward
 
 ```
-As you see, this gets large very quickly.
+As you see, this gets large very quickly. BTW, `from=:x` means the letter originates from an anonymous sender.

@@ -1,6 +1,6 @@
 ## `ActorContext`: Choose from `system,` `emulated` or roll your own.
 
-**Text compliant with Leucine version 0.5.x, x >= 1** (minor differences with 0.5.0)
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 ### Introduction
 All action takes place against the so called `ActorContext`, which should

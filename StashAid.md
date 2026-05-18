@@ -1,6 +1,6 @@
 ## `StashAid`: Save received letters for later processing
 
-**Text compliant with Leucine version 0.4.3**
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 ### Introduction
 

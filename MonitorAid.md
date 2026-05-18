@@ -1,13 +1,14 @@
 ## `MonitorAid`: Defining what is traced.
 
-**Text compliant with Leucine version 0.5.x**
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 ### Introduction
 If the application contains many actors things may behave in an unexpected manner.
 In such a situation some insights in the system are required.  But also
 during normal operation it is nice to actually see everything runs
-as designed. In order to facilitate the user here, the `MonitorAid` is
-provided.
+as designed. It enables you to see: the time spend in each actor, number of children
+or worker actors, the messages being send around etc. In order to facilitate the user
+here, the `MonitorAid` is provided.
 
 If you mixin `MonitorAid` there are two possibilities:
 - use a global actor monitor, derived from `GlobalMonitor`
@@ -354,6 +355,7 @@ class Ticker(debug: Boolean) extends AcceptActor(Ticker,"Ticker"), MonitorAid(Lo
   private def sampled(samples: List[Sample]): Unit      = samples.foreach(sample => println(s"== SAMPLE ==> ${sample.show}"))
   private def posted(posts: SortedMap[Post,Long]): Unit = posts.foreach((post,i) => println(s"== POST ====> ${post.short}: $i"))
   private def traced(traces: SortedSet[Trace]): Unit    = traces.foreach(trace   => println(s"== TRACE ===> ${trace.show}"))
+  //private def logs(incidents: List[(Level,Long)]): Unit = traces.foreach(trace   => println(s"== INCIDENTS ===> ${trace.show}"))
 
   /* Register the report functions so they are called by the local monitor. */
   monitor.register(sampled)

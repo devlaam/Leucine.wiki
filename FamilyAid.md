@@ -1,6 +1,6 @@
 ## `FamilyAid`: Actors within a hierarchical structure
 
-**Text compliant with Leucine version 0.5.1**
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 For 0.5.2: $\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$
 

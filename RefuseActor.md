@@ -1,6 +1,6 @@
 ## `RefuseActor`: Offloading a single task
 
-**Text compliant with Leucine version 0.5.x**
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 ### Introduction
 

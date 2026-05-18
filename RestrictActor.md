@@ -1,6 +1,6 @@
-## `RestrictActor`: Couple letters to actors.
+## `RestrictActor`: Restrict receiving letters per actor.
 
-**Text compliant with Leucine version 0.5.x**
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 ### Introduction
 

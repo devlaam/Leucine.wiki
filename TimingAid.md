@@ -1,6 +1,6 @@
 ## `TimingAid`: Send letters later, or handle I/O
 
-**Text compliant with Leucine version 0.5.x**
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 ### Introduction
 Any system of services requires that

@@ -1,6 +1,6 @@
 ## `SystemParameters`: Use `DefaultParameters` of roll your own.
 
-**Text compliant with Leucine version 0.5.x, x >= 1** (minor differences with 0.5.0)
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 ### Introduction
 As with any library, there are some parameters that are needed during
@@ -21,8 +21,6 @@ parameters. The signature of the class is:
 ```Scala
 /** Trait to define the parameters needed for the context and platform classes to run. */
 trait SystemParameters :
-  /** Helper method for tracing while debugging. Wrap your debug lines in traceln() */
-  def traceln(s: => String): Unit
   /** The natural time the system pauses when there are no tasks. The use is platform dependent. */
   def idleThreadPause: FiniteDuration
   /** The average thread load per core. Override to change. This is only used on multithreaded platforms. */
@@ -41,9 +39,8 @@ an the default implementation that is used is:
 /**
  * Default parameters for the system you may use. If other values are needed, construct an instance
  * of your own and initialize the ActorImplementation with that. You may of course also write a
- * completely new ActorImplementation. To make use of tracing, use println(s) for example. */
+ * completely new ActorImplementation. */
 object DefaultSystem extends SystemParameters :
-  def traceln(s: => String): Unit     = ()
   val idleThreadPause: FiniteDuration = 10.millis
   val threadsPerCore: Int             = 4
   val workerPrefix: String            = "#"
@@ -52,11 +49,6 @@ object DefaultSystem extends SystemParameters :
   val silentStop: Int                 = 3
 ```
 These values should be good for every day use, but feel free to experiment with them.
-The most likely candidate for a replacement is the `traceln(..)`. Replacing the
-empty implementation by `println(s)` enables you to see every step the actor
-system takes internally. So it produces a lot more information than trace
-functions from the monitor does. Its primary goal is the debugging of the
-Actor System itself, but it can serve other purposes as well.
 
 The way you would go about is:
 - Declare a new object that derives from `SystemParameters`
@@ -66,7 +58,6 @@ The way you would go about is:
 For example, the new `SystemParameters` object could be
 ```Scala
 object MySystem extends SystemParameters :
-  def traceln(s: => String): Unit     = println(s)  /* Trace the system */
   val idleThreadPause: FiniteDuration = 10.millis
   val threadsPerCore: Int             = 1           /* Allow only one thread per core */
   val workerPrefix: String            = "#"
@@ -92,7 +83,6 @@ import scala.concurrent.duration.{FiniteDuration,DurationInt}
 import s2a.leucine.actors.*
 
 object MySystem extends SystemParameters :
-  def traceln(s: => String): Unit     = println(s)  /* Trace the system */
   val idleThreadPause: FiniteDuration = 10.millis
   val threadsPerCore: Int             = 1           /* Allow only one thread per core */
   val workerPrefix: String            = "#"

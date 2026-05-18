@@ -53,9 +53,9 @@ with the first item to get an introduction in the subject.
 
 * `AcceptActor`: [Receiving your letters from anyone](https://github.com/devlaam/Leucine/wiki/AcceptActor)
 * `SelectActor`: [Select specific actors as senders](https://github.com/devlaam/Leucine/wiki/SelectActor)
-* `RestrictActor`: [Couple letters to actors](https://github.com/devlaam/Leucine/wiki/RestrictActor)
+* `RestrictActor`: [Restrict receiving letters per actor](https://github.com/devlaam/Leucine/wiki/RestrictActor)
 * `RefuseActor`: [Offloading a single task](https://github.com/devlaam/Leucine/wiki/RefuseActor)
-* `WideActor`: [Open to the world](https://github.com/devlaam/Leucine/wiki/WideActor)
+* `WideActor`: [Receive any letter from anyone](https://github.com/devlaam/Leucine/wiki/WideActor)
 
 
 ### Extending the capabilities of actors
@@ -70,6 +70,7 @@ what you really need.
 * `ProtectAid`: [Keep mailboxes of manageable size](https://github.com/devlaam/Leucine/wiki/ProtectAid)
 * `ProcessAid`: [Reading letters with partial functions](https://github.com/devlaam/Leucine/wiki/ProcessAid)
 * `MonitorAid`: [Defining what is traced](https://github.com/devlaam/Leucine/wiki/MonitorAid)
+* `LogAid`: [Logging without locking](https://github.com/devlaam/Leucine/wiki/LogAid)
 
 
 ### Monitoring the actors and lifetime management

@@ -1,6 +1,6 @@
 ## Unhandled messages
 
-**Text compliant with Leucine version 0.5.x**
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 ### Introduction
 When you first define your system, it is along the

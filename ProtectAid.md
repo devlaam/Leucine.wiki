@@ -1,6 +1,6 @@
 ## `ProtectAid`: Keep mailboxes of manageable size.
 
-**Text compliant with Leucine version 0.4.3**
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 ### Introduction
 In normal operation the mailbox will not quickly be full. In fact,

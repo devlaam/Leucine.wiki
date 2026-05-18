@@ -1,6 +1,6 @@
 ## `ProcessAid`: Reading letters with partial functions.
 
-**Text compliant with Leucine version 0.5.x, x>=3**
+**Text compliant with Leucine version 0.7.x (in preparation)**
 
 ### Introduction
 In Leucine messages are handled through the `receive` method, where `letter`,`sender`
