@@ -2,17 +2,23 @@
 
 **Text compliant with Leucine version 0.7.x (in preparation)**
 
+$\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$
 
 ### Introduction
 Logging is usually provided by some external logging framework. However, if you make use
 of an actor framework the logging framework must cooperate with that actor framework,
-otherwise it may severely reduce the performance of the application.
-On the other hand Leucine is not a logging framework and does not want to include
-some particular logging framework as basis. This is for you to decide. Therefore Leucine
-provides a log transporter mechanism. The logs you made are collected per actor and
-transported to a single access point in a thread aware fashion, so
-that no extra locking is required. At the access point you can just do `println` or route the
-information to the logging framework of your preference.
+otherwise it may severely reduce the performance of your application. If you already have a
+logging framework that is thread aware and does not context switch at each log, that may
+already be good enough. But Leucine provides you with build logging capabilities that
+work together with the actors.
+
+On the other hand Leucine itself is not a logging framework and does not want to include
+some particular logging framework as basis. That would introduce dependencies. This is
+for you to decide. Therefore Leucine provides a log transporter mechanism. The logs you made
+are collected per actor and transported to a single access point in a thread aware fashion, so
+that no extra locking is required during the time the actors work. At the access point
+you can just do `println`, use a file appender or route the information to the logging
+framework of your preference.
 
 Furthermore, all log calls are performed on a global Logger object you create yourself.
 This object typically holds all the settings and configurations related to logging. So there is no need to
@@ -32,8 +38,8 @@ object Logger extends ActorLogger, DefaultLoggerProcessing, ProductionLoggerSett
 Now, it is ready to use. This logger is intended to be used for code in production work (log level set at `Info`)
 and processes the log entries with `println`. Let's see it in action. To that end we make use of
 the example in [WideActor](https://github.com/devlaam/Leucine/wiki/WideActor) in simplified form and replace the `println`
-with log statements. To start and stop the logger we register it at the actorGuard, and to make use of logger optimization we
-must mixin a `LogAid` at each actors (note, this is only needed at actor definition, not at other classes.) The code becomes:
+with log statements. To start and stop the logger we register it at the `ActorGuard`, and to make use of logger optimization we
+must mixin a `LogAid` at each actor (note, this is only needed at actor definition, not at other classes.) The code becomes:
 
 ```Scala
 class PingActor extends WideActor(PingActor,"Ping"), LogAid(Logger) :
@@ -81,22 +87,24 @@ object Main :
 ```
 Execution should result in:
 ```
-LOG( 1;   Info; #1; 2026-05-18 16:54:20; Channel(AppPrd); Thread(pool-1-thread-5) Actor(Ping); Method(PingActor.receive); Ping received Start)
-LOG( 2;   Info; #2; 2026-05-18 16:54:20; Channel(SysPrd); Thread(main) Actor(); Method(ActorLogger.start); Logger started.)
-LOG( 3;   Info; #3; 2026-05-18 16:54:20; Channel(AppPrd); Thread(pool-1-thread-6) Actor(Pong); Method(PongActor.receive); Pong received Ping)
-LOG( 4;   Info; #4; 2026-05-18 16:54:20; Channel(AppPrd); Thread(pool-1-thread-7) Actor(Ping); Method(PingActor.receive); Ping received Pong)
-LOG( 5;   Warn; #1; 2026-05-18 16:54:20; Channel(AppPrd); Thread(pool-1-thread-9) Actor(Ping); Method(PingActor.receive); Ping received Stop)
-LOG( 6;   Warn; #2; 2026-05-18 16:54:20; Channel(AppPrd); Thread(pool-1-thread-8) Actor(Pong); Method(PongActor.receive); Pong received Stop)
-LOG( 7;   Info; #5; 2026-05-18 16:54:20; Channel(SysPrd); Thread(main) Actor(); Method(ActorLogger.stop); Logger stopped.)
+Log(  1;  Info;   #1; 2026-05-23T21:18:34; Channel(AppPrd); Thread(pool-1-thread-5); Actor(Ping); Method(PingActor.receive); Ping received Start)
+Log(  2;  Info;   #2; 2026-05-23T21:18:34; Channel(SysPrd); Thread(main); Method(ActorLogger.start); Logger started.)
+Log(  3;  Info;   #3; 2026-05-23T21:18:34; Channel(AppPrd); Thread(pool-1-thread-6); Actor(Pong); Method(PongActor.receive); Pong received Ping)
+Log(  4;  Info;   #4; 2026-05-23T21:18:34; Channel(AppPrd); Thread(pool-1-thread-7); Actor(Ping); Method(PingActor.receive); Ping received Pong)
+Log(  5;  Warn;   #1; 2026-05-23T21:18:34; Channel(AppPrd); Thread(pool-1-thread-9); Actor(Ping); Method(PingActor.receive); Ping received Stop)
+Log(  6;  Warn;   #2; 2026-05-23T21:18:34; Channel(AppPrd); Thread(pool-1-thread-8); Actor(Pong); Method(PongActor.receive); Pong received Stop)
+Log(  7;  Info;   #5; 2026-05-23T21:18:34; Channel(SysPrd); Thread(main); Method(ActorLogger.stop); Logger stopped.)
 ```
 You can see the code in [action](<LINK>) in Scastie. Observe the following:
 - Each entry log is numbered
 - Each kind of log is counted separately
 - Timing has a resolution of seconds
-- Each log is published in a channel, here called `AppPrd`, short for Application In Production.
+- Your logs are published in the channel `AppPrd`, short for "Application In Production".
+- Leucine publishes its logs the channel `SysPrd`, short for "System In Production".
 - Shows the thread the actor is currently running on,
-- Shows the actor the log is running in
-- Shows from which method the log called.
+- Shows the actor the log is running in.
+- Shows from which method the log was called.
+- Shows the actual message at the end.
 
 However, the first thing we most likely want to change is the log level and timing resolution. This can simply be done on
 the Logger object itself. Change the code to
@@ -109,8 +117,8 @@ object Logger extends ActorLogger, DefaultLoggerProcessing, ProductionLoggerSett
 ```
 When this is run, we get:
 ```
-LOG( 1;   Warn; #1; 2026-05-18 17:56:31.791; Channel(AppPrd); Thread(pool-1-thread-8) Actor(Pong); Method(PongActor.receive); Pong received Stop)
-LOG( 2;   Warn; #2; 2026-05-18 17:56:31.791; Channel(AppPrd); Thread(pool-1-thread-9) Actor(Ping); Method(PingActor.receive); Ping received Stop)
+Log(  1;  Warn;   #1; 2026-05-23T21:21:00.316; Channel(AppPrd); Thread(pool-1-thread-8); Actor(Pong); Method(PongActor.receive); Pong received Stop)
+Log(  2;  Warn;   #2; 2026-05-23T21:21:00.316; Channel(AppPrd); Thread(pool-1-thread-9); Actor(Ping); Method(PingActor.receive); Ping received Stop)
 ```
 So only the log entries with level 'Warn' are shown, and the timing resolution has increased to milliseconds. However, since we are
 using `ProductionLoggerSettings` we can only increase the log level, since these settings contain a `fixPassLevel` parameter set to
@@ -120,9 +128,9 @@ using `ProductionLoggerSettings` we can only increase the log level, since these
 #### Explanation of the log levels
 
 We already saw the levels `Info` and `Warn`. In Leucine we have the following levels (in order of importance):
-- `Disable`: virtual level, level to (temporarily) disable all logging,
+- `Disable`: virtual level to disable all logging,
 - `Fatal`: indicates that further processing is unreliable and shutdown is imminent.
-- `Error`: severe disturbances in process handling, but system can continue with other tasks.
+- `Error`: severe disturbance in the current task, but system can continue with other tasks.
 - `Warn`: indication that something is out of the ordinary, but processing can continue.
 - `Info`: to keep the user informed about the systems whereabouts.
 - `Beta`: to keep the developer informed about the systems whereabouts.
@@ -131,18 +139,77 @@ We already saw the levels `Info` and `Warn`. In Leucine we have the following le
 
 Compared to standard logging systems, the levels `Disable`, `Beta` and `Trace` maybe new to you. The first can be used to
 stop (or eliminate) all logging in the system. This can be handy if the logging statements and communication share the same
-channel.
+channel for example. Or if you want to ship a product with all logging disabled.
 
 Level `Beta` should be seen as `Debug` you want to keep. How often do we have a system with debug information running
-in production because it delivers the information needed for further improvement? However, this is in fact misuse of the debug
-logging. Therefore we created this level in between `Info` and `Debug`. The idea is that you promote relevant debug logging
-to beta, so that you can run the Logger with `BetaTestLoggerSettings`. Regular debug logging is excluded, but the beta level
+in production because it delivers the valuable information needed for further improvement? However, this is in fact misuse of the debug
+logging. Therefore we created this level in between `Info` and `Debug`. The idea is that you promote relevant `Debug` logging
+to `Beta`, so that you can run the Logger with `BetaTestLoggerSettings`. Regular debug logging is excluded, but the beta level
 logs still provide the information needed for system analysis. Then, when the system is production ready, the only thing
 that must be done is switch from `BetaTestLoggerSettings` to `ProductionLoggerSettings` to set the compile time level to `Info`.
-All logging statements that were `Beta` and below, are removed from the code.
+All logging statements that were `Beta` and below, are thus removed from the code.
 
 
-#### Transfer logging an other framework
+#### Transfer logging to an other framework
+
+Although you can use the console for logging, or make your own file appender, it might be that you want to make use of a
+standard logging framework. That could be
+[Log4J](https://logging.apache.org/log4j/2.x/index.html),
+[Logback](https://slf4j.org/index.html) or
+[Java Utility Logging](https://docs.oracle.com/en/java/javase/25/core/java-logging-overview.html) for example. Here we
+present the example with Log4J were we assume you already have that framework up and running. The only thing that
+is needed in this case is to add a point where you hand over the logging from Leucine to Log4J. This could be
+done in a sink that accepts the `entry` to process. For example:
+```Scala
+object Logger extends ActorLogger, DefaultLoggerProcessing, ProductionLoggerSettings :
+  import ActorLogger.Entry
+  final override def process(entry: Entry) =
+  Log4jLogSink.process(entry)
+
+object Log4jLogSink :
+  import scala.jdk.CollectionConverters.*
+  import org.apache.logging.log4j.{LogManager, Level as L4JLevel}
+  import org.apache.logging.log4j.message.SimpleMessage
+  import org.apache.logging.log4j.core.LoggerContext
+  import org.apache.logging.log4j.core.impl.{ContextDataFactory, Log4jLogEvent}
+  import ActorLogger.Entry
+
+  private val loggerName = "<the name of your logger>"
+  private def context = LogManager.getContext(false).asInstanceOf[LoggerContext]
+  private def config  = context.getConfiguration.getLoggerConfig(loggerName)
+
+  def process(entry: Entry): Unit =
+    val level   = L4JLevel.forName(entry.level.l4jName, entry.level.l4jPrio)
+    val data    = ContextDataFactory.createContextData(entry.getFields.asJava)
+    val message = new SimpleMessage(entry.message)
+    val event = Log4jLogEvent
+      .newBuilder()
+      .setLoggerName(loggerName)
+      .setLevel(level)
+      .setMessage(message)
+      .setThreadName(entry.threadName)
+      .setTimeMillis(entry.timestamp / 1000000)
+      .setContextData(data)
+      .setIncludeLocation(false)
+      .build()
+    config.log(event)
+```
+You would further need to set the pattern of which you want to see in your logs in the XML configuration file, for example
+```xml
+<PatternLayout pattern="L4J(%X{index}; %5level; #%X{counter}; %d; Channel(%X{channel}); Thread(%t); Actor(%X{actor}); %X{kind}(%X{path}); %msg)%n"/>
+```
+would produce a log like the one above. A [complete example for Log4J](INSERT-SCASTIE-LINK-HERE) gives:
+```
+L4J(1;  INFO; #1; 2026-05-23 23:32:58,619; Channel(AppPrd); Thread(pool-1-thread-5); Actor(Ping); Method(PingActor.receive); Ping received Start)
+L4J(2;  INFO; #2; 2026-05-23 23:32:58,619; Channel(SysPrd); Thread(main); Actor(); Method(ActorLogger.start); Logger started.)
+L4J(3;  INFO; #3; 2026-05-23 23:32:58,619; Channel(AppPrd); Thread(pool-1-thread-6); Actor(Pong); Method(PongActor.receive); Pong received Ping)
+L4J(4;  INFO; #4; 2026-05-23 23:32:58,619; Channel(AppPrd); Thread(pool-1-thread-7); Actor(Ping); Method(PingActor.receive); Ping received Pong)
+L4J(5;  WARN; #1; 2026-05-23 23:32:58,622; Channel(AppPrd); Thread(pool-1-thread-8); Actor(Pong); Method(PongActor.receive); Pong received Stop)
+L4J(6;  WARN; #2; 2026-05-23 23:32:58,622; Channel(AppPrd); Thread(pool-1-thread-9); Actor(Ping); Method(PingActor.receive); Ping received Stop)
+L4J(7;  INFO; #5; 2026-05-23 23:32:58,622; Channel(SysPrd); Thread(main); Actor(); Method(ActorLogger.stop); Logger stopped.)
+
+```
+likewise we have a [complete example for Logback](INSERT-SCASTIE-LINK-HERE) and a [complete example for JUL](INSERT-SCASTIE-LINK-HERE).
 
 
 ### Advanced usage

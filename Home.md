@@ -70,7 +70,7 @@ what you really need.
 * `ProtectAid`: [Keep mailboxes of manageable size](https://github.com/devlaam/Leucine/wiki/ProtectAid)
 * `ProcessAid`: [Reading letters with partial functions](https://github.com/devlaam/Leucine/wiki/ProcessAid)
 * `MonitorAid`: [Defining what is traced](https://github.com/devlaam/Leucine/wiki/MonitorAid)
-* `LogAid`: [Logging without locking](https://github.com/devlaam/Leucine/wiki/LogAid)
+* `LogAid`: [Logging without locking](https://github.com/devlaam/Leucine/wiki/LogAid)$\textcolor{red}{ ^\mbox{\scriptsize{}PUC}}$
 
 
 ### Monitoring the actors and lifetime management
