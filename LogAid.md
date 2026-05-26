@@ -198,7 +198,9 @@ You would further need to set the pattern of which you want to see in your logs 
 ```xml
 <PatternLayout pattern="L4J(%X{index}; %5level; #%X{counter}; %d; Channel(%X{channel}); Thread(%t); Actor(%X{actor}); %X{kind}(%X{path}); %msg)%n"/>
 ```
-would produce a log like the one above. A [complete example for Log4J](INSERT-SCASTIE-LINK-HERE) gives:
+would produce a log like the one above. A
+[complete example for Log4J](https://scastie.scala-lang.org/devlaam/rnMaYfopQYaxAGF8ENR8Bg/16)
+gives:
 ```
 L4J(1;  INFO; #1; 2026-05-23 23:32:58,619; Channel(AppPrd); Thread(pool-1-thread-5); Actor(Ping); Method(PingActor.receive); Ping received Start)
 L4J(2;  INFO; #2; 2026-05-23 23:32:58,619; Channel(SysPrd); Thread(main); Actor(); Method(ActorLogger.start); Logger started.)
@@ -209,19 +211,93 @@ L4J(6;  WARN; #2; 2026-05-23 23:32:58,622; Channel(AppPrd); Thread(pool-1-thread
 L4J(7;  INFO; #5; 2026-05-23 23:32:58,622; Channel(SysPrd); Thread(main); Actor(); Method(ActorLogger.stop); Logger stopped.)
 
 ```
-likewise we have a [complete example for Logback](INSERT-SCASTIE-LINK-HERE) and a [complete example for JUL](INSERT-SCASTIE-LINK-HERE).
+likewise we have a
+[complete example for Logback](https://scastie.scala-lang.org/devlaam/rnMaYfopQYaxAGF8ENR8Bg/13)
+and a
+[complete example for JUL](https://scastie.scala-lang.org/devlaam/rnMaYfopQYaxAGF8ENR8Bg/17).
+
 
 
 ### Advanced usage
 
+For every day use, setting the level for the logging may be enough for 90% of the use cases. But sometimes, when
+we need to focus on a particular issue, you may need more refined tools. That will be discussed below.
+
+#### Runtime filtering of logging
+As you have seen each log caries along the actor name and source path. This information is
+collected at runtime. To focus your research on a particular problem, you can filter
+on this data. To achieve this, override the methods `sourcePathFilter` and/or `actorPathFilter`,
+for example, if you only want to see the debug messages for a particular method, you can filter
+on that name:
+
+```Scala
+object Logger extends ActorLogger, DefaultLoggerProcessing, DevelopmentLoggerSettings :
+  import ActorLogger.{Level,Timing}
+  final override def sourcePathFilter(level: Level, path: String): Boolean = level <= Level.Info || path.contains("receive")
+```
+Now, all logs if level `Info` and higher will pass, and then logs of level `Beta` and lower,
+if the come from a method called `receive`. An other example:
+```Scala
+object Logger extends ActorLogger, DefaultLoggerProcessing, DevelopmentLoggerSettings :
+  import ActorLogger.{Level,Timing}
+  final override def actorPathFilter(level: Level, path: String): Boolean = path == "Pong"
+```
+which will only show log messages that where generated when the actor `Pong` was active.
+For the example at hand this is not so useful, but when the application is considerable larger this
+may help to zoom in on a particular problematic situation.
+
+#### The concept of channels
+As also was show in the examples is that each log is published into a channel. There are four predefined channels. These are:
+`SysPrd`,`SysDvl`, `AppPrd`, `AppDvl`. The first two a reserved for logs that are generated from within Leucine itself,
+the second two are
+used for the logs in your application. In each we distinguish two kinds: Production (`Prd`) and Development (`Dvl`). The idea is
+that the production channels are used for the logging levels `Info` and higher, and the development levels are for `Beta` and
+lower. So if you write a log statement `Logger.info("My Message")` this will automatically be published in the `AppPrd`
+channel, and likewise, the log statement `Logger.debug("Look into this")` goes in the `AppDvl` channel.
+
+Now, how is all this useful? First of all you can select which channels are actually logged (for how, see below). All application
+log statements in channels that are not selected are removed from the code at compile time. Per default the channels
+`SysPrd`, `AppPrd`, `AppDvl` are selected. So this implies that, even if you set the level to `Trace` the system
+trace logs are stopped. These can be useful (see below) but they are also numerous; you do not want that
+in your regular logging, even if you trace calls of your own. In the same way, you can also switch of all
+regular logging and just focus on the debug logs by selecting only the channel `AppDvl` and set the level
+to `Debug`. Finally, you can define your own channels and add these to the log statement. This will override the
+default channel and make a fine grained selection possible. To that end you define:
+```Scala
+object Logger extends ActorLogger, DefaultLoggerProcessing, ProductionLoggerSettings :
+  import ActorLogger.{Level, ShowChannels, Channel}
+  import ActorLogger.Channel.{Pass, SysPrd, SysDvl, AppPrd, AppDvl}
+
+  /* Create some separate channels for logging.  */
+  case object MyChannel1  extends Channel
+  case object MyChannel2  extends Channel
+
+  final val fixPassLevel = Level.Debug
+  final def passLevel = Level.Debug
+
+  /* Experiment here to see the effects of including and excluding channels. */
+  final val showChannels = ShowChannels((AppPrd, MyChannel1))
+
+  /* Rest of the settings ... */
+
+
+object Main:
+  Logger.debug(Logger.MyChannel1,"Main Started") // Will be shown, MyChannel1 is in showChannels
+
+  def main(args: Array[String]): Unit =
+    Logger.debug("main called") // Will not be shown, since AppDvl is not in showChannels
+```
+A few remarks to close with, if you want:
+-  to shut of all channels, use `ShowChannels(())`. Mark the double brackets! All logging except `Fatal`
+will be stopped. The level `Fatal` is technically not published in a channel, but always passes.
+- to just one channel to pass, use `ShowChannels((MyChannel1))`
+- all channels to pass use, `ShowChannels((Pass))`.
+
+#### In depth look at the levels
 
 #### Manual definition of the settings
 
 #### Manual handling of the processing
-
-#### The concept of channels
-
-#### Runtime filtering of logging
 
 
 #### Actor specific logging
@@ -230,6 +306,17 @@ likewise we have a [complete example for Logback](INSERT-SCASTIE-LINK-HERE) and 
 #### Shielding confidential information
 
 #### Incident counting
+
+#### Tracing system calls
+
+
+#### Unfortunate limitations
+All of these machinery comes with some drawbacks as well, for which i did not yet find a solution.
+- System logs are not removed at compile time from the framework when unselected by the level or channel. We
+ensured that the increase of execution time is as small as it can get, basically just one `if` statement
+per log statement, but it makes the code larger. The reason for this limitation is the compiler can only
+remove code based on an `inline if` statement if there is a stable path to the condition. This cannot be
+created when the setting is done in an object defined by the user.
 
 
 
