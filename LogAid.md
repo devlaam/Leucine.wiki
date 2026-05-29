@@ -112,8 +112,8 @@ the Logger object itself. Change the code to
 ```Scala
 object Logger extends ActorLogger, DefaultLoggerProcessing, ProductionLoggerSettings :
   import ActorLogger.{Level,Timing}
-  final override def passLevel = Level.Warn
-  final override def timing    = Timing.Millis
+  final override def runLevel = Level.Warn
+  final override def timing   = Timing.Millis
 ```
 When this is run, we get:
 ```
@@ -121,7 +121,7 @@ Log(  1;  Warn;   #1; 2026-05-23T21:21:00.316; Channel(AppPrd); Thread(pool-1-th
 Log(  2;  Warn;   #2; 2026-05-23T21:21:00.316; Channel(AppPrd); Thread(pool-1-thread-9); Actor(Ping); Method(PingActor.receive); Ping received Stop)
 ```
 So only the log entries with level 'Warn' are shown, and the timing resolution has increased to milliseconds. However, since we are
-using `ProductionLoggerSettings` we can only increase the log level, since these settings contain a `fixPassLevel` parameter set to
+using `ProductionLoggerSettings` we can only increase the log level, since these settings contain a `fixLevel` parameter set to
 `Level.Info`. This means that all lower level log statements (such as `Debug`) were removed from the code at compile time. Should we want to see those we can make use of one of the other predefined settings (`BetaTestLoggerSettings` or `DevelopmentLoggerSettings`) or completely define our own. The latter will be discussed in the section "Advanced setup" below.
 
 
@@ -223,28 +223,50 @@ and a
 For every day use, setting the level for the logging may be enough for 90% of the use cases. But sometimes, when
 we need to focus on a particular issue, you may need more refined tools. That will be discussed below.
 
+#### Postponed construction of the message string.
+In most situations the messages in log statements are short, constant strings. However, sometimes there may be
+a need to incorporate data in the string, or do a lengthy or time intensive operation for the string. It would
+be a waste of resources to do the actual computation if the message will not make it to the log file. This could
+be the case for instance if we have a log level that is above the fixLevel but below the runLevel. Or if the
+message is blocked otherwise. To postpone the determination of the string to the moment that it has become
+certain that the log statement is needed, you can pack it in the `Slow` class. Apart from the described benefit,
+this also catches any exceptions that might occur during the message construction.  For example:
+```Scala
+object Main
+  //... code ...
+  Logger.debug(Slow(s"The database call gives: ${call.database()}"))
+  //... more code ...
+```
+The framework guarantees the string will be constructed only once, at the latest possible moment.
+Note that this is useful mostly for situations that indeed have already some overhead of their own. Since the
+packing of the string, use of a lazy val internally etc also brings its own overhead. So for constant strings
+or just minimal substitutions, just use the regular variant. For the compile time removal of the log statements
+(which includes most, if not all situations) there is no difference.
+
+An other point of attention is that for `Slow` strings, the moment of evaluation is later and from an other
+thread. So the construction of the string should contain not contain mutable variables. This side effect is
+absent for strings constructed at the spot. So this is the save choice.
+
 #### Runtime filtering of logging
 As you have seen each log caries along the actor name and source path. This information is
 collected at runtime. To focus your research on a particular problem, you can filter
-on this data. To achieve this, override the methods `sourcePathFilter` and/or `actorPathFilter`,
-for example, if you only want to see the debug messages for a particular method, you can filter
-on that name:
+on this data. To achieve this, implement your own instance of `Filter`. This class should
+contain three methods, one for filtering the source path, one for filtering the actor path
+(name) and one for filtering on the message contents. For example:
+```Scala
+object MyFilter extends Filter :
+  final def onSource(level: Level, kind: Kind, path: String) = level <= Level.Info || path.contains("receive")
+  final def onActor(level: Level, path: String)              = path == "Pong"
+  final def onMessage(level: Level, msg: => String)          = msg.contains("!!!")
 
-```Scala
 object Logger extends ActorLogger, DefaultLoggerProcessing, DevelopmentLoggerSettings :
   import ActorLogger.{Level,Timing}
-  final override def sourcePathFilter(level: Level, path: String): Boolean = level <= Level.Info || path.contains("receive")
+  final override def filter = MyFilter
 ```
-Now, all logs if level `Info` and higher will pass, and then logs of level `Beta` and lower,
-if the come from a method called `receive`. An other example:
-```Scala
-object Logger extends ActorLogger, DefaultLoggerProcessing, DevelopmentLoggerSettings :
-  import ActorLogger.{Level,Timing}
-  final override def actorPathFilter(level: Level, path: String): Boolean = path == "Pong"
-```
-which will only show log messages that where generated when the actor `Pong` was active.
-For the example at hand this is not so useful, but when the application is considerable larger this
-may help to zoom in on a particular problematic situation.
+Now, due to the first filter all logs if level `Info` and higher will pass, and then logs of level `Beta` and lower,
+if the come from a method called `receive`. The second filter only show log messages that where generated when the
+actor `Pong` was active. The last filter will block any message that does not contain the three exclamation marks.
+This combination may not be that usable in real life, but it illustrates the idea.
 
 #### The concept of channels
 As also was show in the examples is that each log is published into a channel. There are four predefined channels. These are:
@@ -272,8 +294,8 @@ object Logger extends ActorLogger, DefaultLoggerProcessing, ProductionLoggerSett
   case object MyChannel1  extends Channel
   case object MyChannel2  extends Channel
 
-  final val fixPassLevel = Level.Debug
-  final def passLevel = Level.Debug
+  final val fixLevel = Level.Debug
+  final def runLevel = Level.Debug
 
   /* Experiment here to see the effects of including and excluding channels. */
   final val showChannels = ShowChannels((AppPrd, MyChannel1))
