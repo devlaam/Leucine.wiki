@@ -239,12 +239,12 @@ object Main
 ```
 The framework guarantees the string will be constructed only once, at the latest possible moment.
 Note that this is useful mostly for situations that indeed have already some overhead of their own. Since the
-packing of the string, use of a lazy val internally etc also brings its own overhead. So for constant strings
-or just minimal substitutions, just use the regular variant. For the compile time removal of the log statements
-(which includes most, if not all situations) there is no difference.
+packing of the string, use of a `lazy val` internally etc also brings its own overhead. So for constant strings
+or just minimal substitutions, just use the regular variant. Due to the compile time removal of the log statements
+(which includes most, if not all, situations when in production) there is no difference.
 
 An other point of attention is that for `Slow` strings, the moment of evaluation is later and from an other
-thread. So the construction of the string should contain not contain mutable variables. This side effect is
+thread. So the construction of the string should not contain mutable variables. This side effect is
 absent for strings constructed at the spot. So this is the save choice.
 
 #### Runtime filtering of logging
@@ -264,7 +264,7 @@ object Logger extends ActorLogger, DefaultLoggerProcessing, DevelopmentLoggerSet
   final override def filter = MyFilter
 ```
 Now, due to the first filter all logs if level `Info` and higher will pass, and then logs of level `Beta` and lower,
-if the come from a method called `receive`. The second filter only show log messages that where generated when the
+if they come from a method called `receive`. The second filter only show log messages that where generated when the
 actor `Pong` was active. The last filter will block any message that does not contain the three exclamation marks.
 This combination may not be that usable in real life, but it illustrates the idea.
 
@@ -319,30 +319,307 @@ will be stopped. The level `Fatal` is technically not published in a channel, bu
 
 #### Manual definition of the settings
 
+
+
 #### Manual handling of the processing
+LogAid separates the creation of log entries from their final processing. This keeps actors fast: they can collect entries locally, while the actual transfer to the console, a file, a database, or an external logging framework can happen later.
+
+The simplest processing implementation is to print every entry:
+```Scala
+trait ConsoleLoggerProcessing:
+  import ActorLogger.Entry
+
+  def process(entry: Entry): Unit     = println(entry)
+  def appFatal(message: String): Unit = println(s"FATAL event in application: $message")
+  def sysFatal(message: String): Unit = println(s"FATAL event in actor framework: $message")
+```
+This is actually what happens in the `DefaultLoggerProcessing`. Above, we already gave some examples how to change
+this in case you want to reroute the logs to your own logging framework.
+
+For more control you may want to implement your own `spool`. Spooling retrieves the entries that have been collected
+so far and passes them to `process`. There are basically two options. Write your own spooler from scratch, or use one
+of the available ones. These are `simpleSpool`, `sortedSpool` and `stichedSpool`, all located in the `ActorLogger` object.
+
+The `simpleSpool` spooler just passes the log statements received so far to the process, in the order that they were received.
+Due to the asynchronicity of the execution, this can be pretty mixed up. You can use the `index` variable of the
+entry to sort if you want. If you pass the log statements to you own logger that is capable of doing this, `simpleSpool`
+maybe the right choice for you.
+
+The `sortedSpool` spooler sorts whatever statements are in the buffer, but this may still give rise to some gaps
+at the edges. Depending on your situation, this may or may not be acceptable. The advantage is that the logs
+are mostly ordered, and not delayed for a long time if you have set higher spool intervals.
+
+The last option is `stichedSpool`. This spooler will only forward the logs in strict order. As soon as a gap
+threatens, those logs are delayed until the next spool. This should result in the logs being in strict order
+with respect to their index. However, internally there is a maximum gap size of ten times the spooling size.
+For all normal situations this should be more than enough, but if the internal buffer is full, logs are flushed
+to `process` anyway.
+
+A final but important note on the order of log statements. Although every entry has an index, which is based on
+an atomic long counter, this only guarantees the order in which the log statements themselves were created.
+You should not draw conclusions on the order of the code surrounding these. Example:
+
+```Scala
+class First extends AcceptActor(First), LogAid(Logger):
+
+  def receive(letter: Letter, sender: Sender): Unit =
+    Logger.info("First.1")
+    actF1()
+    Logger.info("First.2")
+    actF2()
+    Logger.info("First.3")
+
+
+class Second extends AcceptActor(Second), LogAid(Logger):
+
+  def receive(letter: Letter, sender: Sender): Unit =
+    Logger.info("Second.1")
+    actS1()
+    Logger.info("Second.2")
+    actS2()
+    Logger.info("Second.3")
+```
+If you receive the following log statements (made shorter):
+```
+1. First.1
+2. Second.1
+3. First.2
+4. First.3
+5. Second.2
+6. Second.3
+```
+there are many possible orders that explain this. For example: `actF1`,`actS1`,`actF2`,`actS2` would fit,
+but also `actF1`,`actF2`,`actS1`,`actS2` and even `actS1`,`actF1`,`actF2`,`actS2`. The only certainty
+here is that `actF2` precedes `actS2`.
+
+
+Since retrieval empties the internal collections, `spool` should be protected
+against concurrent entry.
+
+```Scala
+trait MyLoggerProcessing:
+  import ActorLogger.Entry
+  import LogHolder.Hold
+
+  private object spoolGuard
+
+  def retrieve(): Hold[List[Entry]]
+
+  def spool(completed: Boolean): Unit =
+    spoolGuard.synchronized:
+      ActorLogger.simpleSpool(retrieve(), process)
+
+  def process(entry: Entry): Unit =
+    myExternalLogger.write(entry.getFields)
+
+  def appFatal(message: String): Unit =
+    myExternalLogger.writeCritical("application", message)
+
+  def sysFatal(message: String): Unit =
+    myExternalLogger.writeCritical("leucine", message)
+```
+
+If ordering matters, use a sorted or stitched spool strategy. The logging system assigns a dense, increasing index to
+every entry, but because actors are concurrent, entries may arrive at the spooler in small batches and not always
+in perfect order. The stitched spooler temporarily keeps entries when it detects gaps, so it can improve ordering
+at the cost of a small delay.
+
+```Scala
+trait OrderedLoggerProcessing:
+  import ActorLogger.Entry
+  import LogHolder.{Hold, Store}
+
+  private object spoolGuard
+  private var store: Store = Store.empty
+
+  def spooling: ActorLogger.Spooling
+  def retrieve(): Hold[List[Entry]]
+
+  def spool(completed: Boolean): Unit =
+    spoolGuard.synchronized:
+      store =
+        ActorLogger.stichedSpool(
+          retrieve(),
+          store,
+          maxArraySize = 10 * spooling.size,
+          completed,
+          process
+        )
+
+  def process(entry: Entry): Unit =
+    println(entry.getList(pretty = true).mkString(" | "))
+```
+
+The `completed` flag is true during the final spool at shutdown. Use it to flush buffers, close files, or force out entries that would otherwise be delayed waiting for missing indices.
+
+```Scala
+def spool(completed: Boolean): Unit =
+  spoolGuard.synchronized:
+    ActorLogger.simpleSpool(retrieve(), process)
+    if completed then
+      file.flush()
+      file.close()
+```
+
+`process` receives an `Entry`. From that entry you can use:
+
+```Scala
+def process(entry: ActorLogger.Entry): Unit =
+  val fields = entry.getFields
+
+  externalLogger.log(
+    level   = fields("level"),
+    message = fields("message"),
+    actor   = fields("actor"),
+    path    = fields("path"),
+    time    = entry.getInstant
+  )
+```
+
+This is the point where LogAid ends and your preferred logging system begins.
 
 
 #### Actor specific logging
 
+When an actor mixes in `LogAid`, logging becomes actor-aware. The actor gets its own local log holder while it is executing. This has three advantages:
+
+1. log collection is faster, because entries can be collected locally during actor execution;
+2. entries know in which actor they were created;
+3. incidents can be counted per actor.
+
+A simple actor using logging could look like this:
+
+```Scala
+class Calculator(name: String) extends AcceptActor(Calculator, name), LogAid(Logger):
+
+  def receive(letter: Letter, sender: Sender): Unit =
+    Logger.trace()
+    Logger.info(s"Handling $letter")
+
+    try
+      val result = doWork(letter)
+      Logger.debug(s"Calculation resulted in $result")
+      Sender ! result
+    catch
+      case e: Exception => Logger.error("Calculation failed", e)
+```
+with the `runLevel` set to `Info` the `trace` and `debug` calls are ignored. But if you want to inspect this actor and set
+the `runLevel` to `Trace` you might be overwhelmed by debug and trace info from other parts of the code.
+The solution is to locally set the level of logging to an other value.
+When `localSettings` is enabled in the logger settings, an actor can change its own logging level and timing.
+This is useful when one actor is misbehaving and you want to zoom in without making the whole system verbose.
+
+```Scala
+class Calculator(name: String) extends AcceptActor(Calculator, name), LogAid(Logger):
+
+  // Enable detailed logging only for this actor.
+  logSettings(
+    level  = ActorLogger.Level.Trace,
+    timing = ActorLogger.Timing.Nanos )
+
+  def receive(letter: Calculator.Letter, sender: Sender): Unit =
+    // more code
+```
+
+Only call `logSettings` from the actor constructor or while the actor is handling a message. Do not call it from outside the actor or from a future, because the setting belongs to the actor’s local execution context.
+
+If `localSettings` is false, calls to `logSettings` are ignored. This is useful in production when the logger configuration must be uniform across the whole application.
+
+```Scala
+trait ProductionSettings:
+  final val localSettings = false
+
+trait DevelopmentSettings:
+  final val localSettings = true
+```
+
+Without the mixin `LogAid`, logging calls can still be made, but they do not benefit from the same actor-local collection and actor-specific incident reporting. Therefore, actors that produce logs should normally mix in `LogAid`. Note that the fixLevel supersedes any local setting. So you cannot bring `Info` logs back by setting the local level to `Info` when the fixLevel
+is `Warn`.
+
 
 #### Shielding confidential information
+Sometimes the most useful diagnostic message contains information that should not appear in production
+logs, for example user names, tokens, passwords, etc.
+`LogAid` supports this by offering logging calls with two messages: a confidential version and a
+public version.
+
+When `showConfidential` is set to `true`, the confidential message is used. When it is `false`, the public
+message is used. In production, showConfidential should normally be false.
+```Scala
+Logger.info(
+  confidentialMesssage = s"Login failed for user=$userName from $ip",
+  publicMessage        = s"Login failed for a user from $ip")
+```
+The same idea is available for beta logging:
+```Scala
+Logger.beta(
+  confidentialMesssage = s"Payment token response: $rawResponse",
+  publicMessage        = "Payment token response received")
+```
+A production setting should look like this:
+```Scala
+trait MyProductionLoggerSettings:
+  final val showConfidential = false
+```
+During local testing, you could temporarily enable the confidential message:
+```Scala
+trait MyTestLoggerSettings:
+  final val showConfidential = true
+```
+The important design idea is that both messages are present in the source code, but only one is
+selected by the logger settings. This encourages developers to write a safe public message at
+the same moment as the detailed confidential one. Prefer this:
+```Scala
+Logger.info(s"Created session $sessionId for user $userId","Created user session")
+over this:
+```Scala
+Logger.info(s"Created session $sessionId for user $userId")
+```
+The second form is fine for non-sensitive data, but it gives the configuration no opportunity to
+hide confidential information.
 
 #### Incident counting
+LogAid distinguishes between ordinary log entries and incidents. An incident is any entry at or above the
+configured incidentLevel. For example, with:
+```Scala
+final val incidentLevel = ActorLogger.Level.Warn
+```
+all warn, error, and fatal entries are counted as incidents. info, beta, debug, and trace entries are not.
+
+Incident counting is useful because it gives a compact health indication for an actor. A log file may contain
+many informational messages, but the incident count answers a simpler question: "Did anything happen here
+that deserves attention?"
+
+```Scala
+trait MyLoggerSettings:
+  final val incidentLevel = ActorLogger.Level.Warn
+```
+Then, inside an actor:
+```Scala
+def receive(letter: Worker.Letter, sender: Sender): Unit = letter match
+    case Worker.ValidJob(job)         => Logger.info(s"Accepted job ${job.id}")
+    case Worker.SuspiciousJob(job)    => Logger.warn(s"Suspicious job ${job.id}")
+    case Worker.BrokenJob(job,cause)  => Logger.error(s"Broken job ${job.id}",cause)
+```
+In this example, the `ValidJob` message is logged but not counted as an incident. The `SuspiciousJob` and `BrokenJob`
+messages are both counted. The count is maintained by the local log holder of the actor. It is not cleared
+every time logs are spooled. It represents the incidents seen during the lifetime of that actor. This makes
+it suitable for monitoring actor health rather than just counting the number of entries in the last spool batch.
+
+For development, you can lower the threshold if you want to treat more events as incidents:
+```Scala
+final val incidentLevel = ActorLogger.Level.Info
+```
+For production, `Warn` is usually a good default: it ignores normal operational messages but counts anything unusual.
 
 #### Tracing system calls
 
 
-#### Unfortunate limitations
+### Unfortunate limitations
 All of these machinery comes with some drawbacks as well, for which i did not yet find a solution.
 - System logs are not removed at compile time from the framework when unselected by the level or channel. We
 ensured that the increase of execution time is as small as it can get, basically just one `if` statement
 per log statement, but it makes the code larger. The reason for this limitation is the compiler can only
 remove code based on an `inline if` statement if there is a stable path to the condition. This cannot be
 created when the setting is done in an object defined by the user.
-
-
-
-
-
-
 
