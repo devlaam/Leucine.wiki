@@ -96,7 +96,8 @@ Log(  5;  Warn;   #1; 2026-05-23T21:18:34; Channel(AppPrd); Thread(pool-1-thread
 Log(  6;  Warn;   #2; 2026-05-23T21:18:34; Channel(AppPrd); Thread(pool-1-thread-8); Actor(Pong); Method(PongActor.receive); Pong received Stop)
 Log(  7;  Info;   #5; 2026-05-23T21:18:34; Channel(SysPrd); Thread(main); Method(ActorLogger.stop); Logger stopped.)
 ```
-You can see the code in [action](<LINK>) in Scastie. Observe the following:
+You can see the code in [action](https://scastie.scala-lang.org/devlaam/rnMaYfopQYaxAGF8ENR8Bg/18)
+in Scastie. Observe the following:
 - Each entry log is numbered
 - Each kind of log is counted separately
 - Timing has a resolution of seconds
@@ -518,7 +519,7 @@ but also `actF1`,`actF2`,`actS1`,`actS2` and even `actS1`,`actF1`,`actF2`,`actS2
 here is that `actF2` precedes `actS2` (apart from the ordering within the same actor).
 
 
-#### Manual handling of the processing
+#### <a name="spooling">Manual handling of the processing</a>
 LogAid separates the creation of log entries from their final processing. This keeps actors fast: they can
 collect entries locally, while the actual transfer to the console, a file, a database, or an external logging
 framework can happen later.
