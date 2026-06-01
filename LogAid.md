@@ -271,6 +271,52 @@ if they come from a method called `receive`. The second filter only show log mes
 actor `Pong` was active. The last filter will block any message that does not contain the three exclamation marks.
 This combination may not be that usable in real life, but it illustrates the idea.
 
+
+
+#### Shielding confidential information
+Sometimes the most useful diagnostic message contains information that should not appear in production
+logs, for example user names, tokens, passwords, etc.
+`LogAid` supports this by offering logging calls with two messages: a confidential version and a
+public version.
+
+When `showConfidential` is set to `true`, the confidential message is used. When it is `false`, the public
+message is used. In production, showConfidential should normally be false.
+```Scala
+Logger.info(
+  confidentialMesssage = s"Login failed for user=$userName from $ip",
+  publicMessage        = s"Login failed for a user from $ip")
+```
+The same idea is available for beta logging:
+```Scala
+Logger.beta(
+  confidentialMesssage = s"Payment token response: $rawResponse",
+  publicMessage        = "Payment token response received")
+```
+A production setting should look like this:
+```Scala
+trait MyProductionLoggerSettings:
+  final val showConfidential = false
+```
+During local testing, you could temporarily enable the confidential message:
+```Scala
+trait MyTestLoggerSettings:
+  final val showConfidential = true
+```
+The important design idea is that both messages are present in the source code, but only one is
+selected by the logger settings. This encourages developers to write a safe public message at
+the same moment as the detailed confidential one. Prefer this:
+```Scala
+Logger.info(s"Created session $sessionId for user $userId","Created user session")
+```
+over this:
+```Scala
+Logger.info(s"Created session $sessionId for user $userId")
+```
+The second form is fine for non-sensitive data, but it gives the configuration no opportunity to
+hide confidential information.
+
+
+
 #### The concept of channels
 As also was show in the examples is that each log is published into a channel. There are four predefined channels. These are:
 `SysPrd`,`SysDvl`, `AppPrd`, `AppDvl`. The first two a reserved for logs that are generated from within Leucine itself,
@@ -320,9 +366,57 @@ will be stopped. The level `Fatal` is technically not published in a channel, bu
 
 
 
-#### In depth look at the levels
+#### In depth look at log methods
+We already saw some examples of log instructions. But there is more under the hood. Let's walk
+them trough one by one.
 
-$\textcolor{red}{\mbox{TO BE COMPLETED}}$
+For the `Fatal` log statements you can either send just the message or a message with the
+throwable. The same applies to the level `Error`. Here are its signatures:
+```Scala
+inline def fatal(message: String | Slow): Unit
+inline def fatal(message: String | Slow, throwable: Throwable): Unit
+
+inline def error(message: String | Slow): Unit =
+inline def error(message: String | Slow, throwable: Throwable): Unit
+```
+For `Warn` there is just one form:
+```Scala
+inline def warn(message: String | Slow): Unit
+```
+and for the level Info and Beta we have the form with the regular message and the one for both
+a public and a confidential message:
+```Scala
+inline def info(message: String | Slow): Unit =
+inline def info(confidentialMessage: => String | Slow, publicMessage: => String | Slow): Unit
+
+inline def beta(message: String | Slow): Unit
+inline def beta(confidentialMessage: => String | Slow, publicMessage: => String | Slow): Unit
+```
+Note that for the latter case we have by name parameters since the message that is not used (as set
+by the parameter `showConfidential`) is removed from the code. This prohibits the construction, even
+if it is a regular string.
+
+For `Debug` we have two possibilities, one with a regular message and one where you can choose the
+channel you want to use:
+```Scala
+inline def debug(message: String | Slow): Unit
+inline def debug[CH <: Channel](channel: CH, message: String | Slow): Unit
+```
+
+Finally, for `Trace` we have eight possibilities, which stem from three variations; with of without
+message, with or without parameters and with or without your own channel:
+```Scala
+inline def trace(): Unit =
+inline def trace(message: String | Slow): Unit =
+inline def trace(withParameters: Boolean): Unit =
+inline def trace(withParameters: Boolean, message: String | Slow): Unit =
+inline def trace[CH <: Channel](channel: CH): Unit =
+inline def trace[CH <: Channel](channel: CH, message: String | Slow): Unit =
+inline def trace[CH <: Channel](channel: CH, withParameters: Boolean): Unit =
+inline def trace[CH <: Channel](channel: CH, withParameters: Boolean, message: String | Slow): Unit =
+```
+The parameter `withParameters` overrides the general setting of `fullParameters`, which can be handy
+to locally get some more information without flooding the log with parameters on all trace calls.
 
 
 #### Manual definition of the settings
@@ -354,7 +448,7 @@ The settings that need to be defined are:
 
 For example:
 
-```scala
+```Scala
 import scala.concurrent.duration.*
 import s2a.leucine.actors.*
 import ActorLogger.*
@@ -381,7 +475,6 @@ trait MyLoggerSettings:
 
 
 #### The ordering of log statements
-
 A small but important note on the order of log statements. Although every entry has an index, which is based on
 an atomic long counter, this only guarantees the order in which the log statements themselves were created.
 You should not draw conclusions on the order of the code surrounding these. Example:
@@ -481,7 +574,6 @@ When you define your own spooler, it is also possible to integrate the spooler a
 
 
 #### Actor specific logging
-
 When an actor mixes in `LogAid`, logging becomes actor-aware. The actor gets its own local log holder while it is executing. This has three advantages:
 
 1. log collection is faster, because entries can be collected locally during actor execution;
@@ -539,48 +631,6 @@ is `Warn`.
 
 
 
-#### Shielding confidential information
-Sometimes the most useful diagnostic message contains information that should not appear in production
-logs, for example user names, tokens, passwords, etc.
-`LogAid` supports this by offering logging calls with two messages: a confidential version and a
-public version.
-
-When `showConfidential` is set to `true`, the confidential message is used. When it is `false`, the public
-message is used. In production, showConfidential should normally be false.
-```Scala
-Logger.info(
-  confidentialMesssage = s"Login failed for user=$userName from $ip",
-  publicMessage        = s"Login failed for a user from $ip")
-```
-The same idea is available for beta logging:
-```Scala
-Logger.beta(
-  confidentialMesssage = s"Payment token response: $rawResponse",
-  publicMessage        = "Payment token response received")
-```
-A production setting should look like this:
-```Scala
-trait MyProductionLoggerSettings:
-  final val showConfidential = false
-```
-During local testing, you could temporarily enable the confidential message:
-```Scala
-trait MyTestLoggerSettings:
-  final val showConfidential = true
-```
-The important design idea is that both messages are present in the source code, but only one is
-selected by the logger settings. This encourages developers to write a safe public message at
-the same moment as the detailed confidential one. Prefer this:
-```Scala
-Logger.info(s"Created session $sessionId for user $userId","Created user session")
-```
-over this:
-```Scala
-Logger.info(s"Created session $sessionId for user $userId")
-```
-The second form is fine for non-sensitive data, but it gives the configuration no opportunity to
-hide confidential information.
-
 #### Incident counting
 LogAid distinguishes between ordinary log entries and incidents. An incident is any entry at or above the
 configured incidentLevel. For example, with:
@@ -600,9 +650,9 @@ trait MyLoggerSettings:
 Then, inside an actor:
 ```Scala
 def receive(letter: Worker.Letter, sender: Sender): Unit = letter match
-    case Worker.ValidJob(job)         => Logger.info(s"Accepted job ${job.id}")
-    case Worker.SuspiciousJob(job)    => Logger.warn(s"Suspicious job ${job.id}")
-    case Worker.BrokenJob(job,cause)  => Logger.error(s"Broken job ${job.id}",cause)
+  case Worker.ValidJob(job)         => Logger.info(s"Accepted job ${job.id}")
+  case Worker.SuspiciousJob(job)    => Logger.warn(s"Suspicious job ${job.id}")
+  case Worker.BrokenJob(job,cause)  => Logger.error(s"Broken job ${job.id}",cause)
 ```
 In this example, the `ValidJob` message is logged but not counted as an incident. The `SuspiciousJob` and `BrokenJob`
 messages are both counted. The count is maintained by the local log holder of the actor. It is not cleared
@@ -618,8 +668,91 @@ For production, `Warn` is usually a good default: it ignores normal operational 
 
 
 #### Tracing system calls
+We already saw that it is possible to define tracing methods in your code with the `log.trace()`
+method and the `runLevel` and `fixLeve` set to `Trace`. Leucine itself has also defined `log.trace()`
+methods on almost all its internal actor calls. This gives the user the possibility to see what is
+happening under the hood of the framework. However, normally you do not see these statements appear
+in your log file, even not when the levels are set to `Trace`. The reason is that this would flood
+you file to much and would cause way to much overhead. But how are they hidden? The trick here is
+that these messages are published in the channel `SysDvl`. A channel that is usually deactivated.
+Let's activate that in the original example and see what happens. So we have:
 
-$\textcolor{red}{\mbox{TO BE COMPLETED}}$
+```Scala
+trait SystemTraceLoggerSettings:
+
+  // Compile-time settings
+  final val fixLevel         = Level.Trace  // Set to Trace!
+  final val fullPath         = true
+  final val fullParameters   = true
+  final val showConfidential = false
+  final val showChannels     = ShowChannels((SysPrd, SysDvl, AppPrd, AppDvl))  // Added SysDvl
+  final val spooling         = Spooling.Periodic(size=20, time=5.seconds, level=Level.Error)
+  final val localSettings    = false
+  final val incidentLevel    = Level.Warn
+
+  // Runtime settings
+  def runLevel = Level.Trace // Set to Trace!
+  def timing   = Timing.Nanos
+  def filter   = Filter.Pass
+```
+
+With the ping-pong program from above this results in:
+```
+Log(  1; Trace;   #1; 2026-06-01T18:10:10.856010695; Channel(SysDvl); Thread(sbt-bg-threads-1); Class(s2a.leucine.actors.BareActor()); null/Start)
+Log(  2; Trace;   #2; 2026-06-01T18:10:10.857572248; Channel(SysDvl); Thread(sbt-bg-threads-1); Method(s2a.leucine.actors.BareActor.initComplete()); Ping/Start)
+Log(  3; Trace;   #3; 2026-06-01T18:10:10.860393141; Channel(SysDvl); Thread(sbt-bg-threads-1); Class(s2a.leucine.actors.BareActor()); null/Start)
+Log(  4; Trace;   #4; 2026-06-01T18:10:10.861100386; Channel(SysDvl); Thread(sbt-bg-threads-1); Method(s2a.leucine.actors.BareActor.initComplete()); Pong/Start)
+Log(  5; Trace;   #6; 2026-06-01T18:10:10.861774796; Channel(SysDvl); Thread(pool-65-thread-1); Method(s2a.leucine.actors.ProcessActor.processTrigger(coreTask=true)); Ping/Start)
+Log(  6; Trace;   #5; 2026-06-01T18:10:10.861774796; Channel(SysDvl); Thread(pool-65-thread-2); Method(s2a.leucine.actors.ProcessActor.processTrigger(coreTask=true)); Pong/Start)
+Log(  7; Trace;   #7; 2026-06-01T18:10:10.861795979; Channel(SysDvl); Thread(sbt-bg-threads-1); Method(s2a.leucine.actors.ControlActor.sendEnvelope(envelope=s2a.leucine.actors.BareActor$Envelope@17102e46)); Ping/Start, letter=Start, sender=Pong)
+Log(  8; Trace;   #8; 2026-06-01T18:10:10.862099931; Channel(SysDvl); Thread(pool-65-thread-1); Method(s2a.leucine.actors.ProcessActor.processInit()); Ping/Start)
+Log(  9; Trace;   #9; 2026-06-01T18:10:10.862115351; Channel(SysDvl); Thread(pool-65-thread-2); Method(s2a.leucine.actors.ProcessActor.processInit()); Pong/Start)
+Log( 10; Trace;  #10; 2026-06-01T18:10:10.862637454; Channel(SysDvl); Thread(pool-65-thread-3); Method(s2a.leucine.actors.ProcessActor.processLoop(init=true)); Pong/Play)
+Log( 11; Trace;  #11; 2026-06-01T18:10:10.862692608; Channel(SysDvl); Thread(pool-65-thread-4); Method(s2a.leucine.actors.ProcessActor.processLoop(init=true)); Ping/Play)
+Log( 12; Trace;  #12; 2026-06-01T18:10:10.862970334; Channel(SysDvl); Thread(pool-65-thread-3); Method(s2a.leucine.actors.ProcessActor.processExit(dropped=List())); Pong/Play)
+Log( 13; Trace;  #13; 2026-06-01T18:10:10.863395051; Channel(SysDvl); Thread(sbt-bg-threads-1); Method(s2a.leucine.actors.ProcessActor.processTrigger(coreTask=true)); Ping/Play)
+Log( 14; Trace;  #14; 2026-06-01T18:10:10.863562965; Channel(SysDvl); Thread(pool-65-thread-4); Actor(Ping); Method(s2a.leucine.actors.ProcessActor.processEnvelope(envelope=s2a.leucine.actors.BareActor$Envelope@17102e46)); Ping/Play letter=Start sender=Pong)
+Log( 15;  Info;   #1; 2026-06-01T18:10:10.864159237; Channel(AppPrd); Thread(pool-65-thread-4); Actor(Ping); Method(first.PingActor.receive); Ping received Start)
+Log( 16;  Info;   #2; 2026-06-01T18:10:10.864178985; Channel(SysPrd); Thread(sbt-bg-threads-1); Method(s2a.leucine.actors.ActorLogger.start); Logger started.)
+Log( 17; Trace;  #15; 2026-06-01T18:10:10.864583274; Channel(SysDvl); Thread(pool-65-thread-4); Actor(Ping); Method(s2a.leucine.actors.ControlActor.sendEnvelope(envelope=s2a.leucine.actors.BareActor$Envelope@2bbdb31c)); Pong/Pause, letter=Ping, sender=Ping)
+Log( 18; Trace;  #16; 2026-06-01T18:10:10.864621115; Channel(SysDvl); Thread(pool-65-thread-4); Actor(Ping); Method(s2a.leucine.actors.ProcessActor.processTrigger(coreTask=true)); Pong/Pause)
+Log( 19; Trace;  #17; 2026-06-01T18:10:10.864655654; Channel(SysDvl); Thread(pool-65-thread-4); Actor(Ping); Method(s2a.leucine.actors.ProcessActor.processPlay(reset=true)); Pong/Pause
+Log( 20; Trace;  #18; 2026-06-01T18:10:10.865132607; Channel(SysDvl); Thread(pool-65-thread-5); Method(s2a.leucine.actors.ProcessActor.processLoop(init=false)); Pong/Play)
+Log( 21; Trace;  #19; 2026-06-01T18:10:10.865189876; Channel(SysDvl); Thread(pool-65-thread-5); Actor(Pong); Method(s2a.leucine.actors.ProcessActor.processEnvelope(envelope=s2a.leucine.actors.BareActor$Envelope@2bbdb31c)); Pong/Play letter=Ping sender=Ping)
+Log( 22; Trace;  #20; 2026-06-01T18:10:10.865590954; Channel(SysDvl); Thread(pool-65-thread-4); Method(s2a.leucine.actors.ProcessActor.processExit(dropped=List())); Ping/Play)
+Log( 23;  Info;   #3; 2026-06-01T18:10:10.865790663; Channel(AppPrd); Thread(pool-65-thread-5); Actor(Pong); Method(first.PongActor.receive); Pong received Ping)
+Log( 24; Trace;  #21; 2026-06-01T18:10:10.866226606; Channel(SysDvl); Thread(pool-65-thread-5); Actor(Pong); Method(s2a.leucine.actors.ControlActor.sendEnvelope(envelope=s2a.leucine.actors.BareActor$Envelope@58d5e373)); Ping/Pause, letter=Pong, sender=Pong)
+Log( 25; Trace;  #22; 2026-06-01T18:10:10.866271069; Channel(SysDvl); Thread(pool-65-thread-5); Actor(Pong); Method(s2a.leucine.actors.ProcessActor.processTrigger(coreTask=true)); Ping/Pause)
+Log( 26; Trace;  #23; 2026-06-01T18:10:10.866299481; Channel(SysDvl); Thread(pool-65-thread-5); Actor(Pong); Method(s2a.leucine.actors.ProcessActor.processPlay(reset=true)); Ping/Pause
+Log( 27; Trace;  #24; 2026-06-01T18:10:10.866464368; Channel(SysDvl); Thread(pool-65-thread-5); Method(s2a.leucine.actors.ProcessActor.processExit(dropped=List())); Pong/Play)
+Log( 28; Trace;  #25; 2026-06-01T18:10:10.866524946; Channel(SysDvl); Thread(pool-65-thread-6); Method(s2a.leucine.actors.ProcessActor.processLoop(init=false)); Ping/Play)
+Log( 29; Trace;  #26; 2026-06-01T18:10:10.866571521; Channel(SysDvl); Thread(pool-65-thread-6); Actor(Ping); Method(s2a.leucine.actors.ProcessActor.processEnvelope(envelope=s2a.leucine.actors.BareActor$Envelope@58d5e373)); Ping/Play letter=Pong sender=Pong)
+Log( 30;  Info;   #4; 2026-06-01T18:10:10.866599838; Channel(AppPrd); Thread(pool-65-thread-6); Actor(Ping); Method(first.PingActor.receive); Ping received Pong)
+Log( 31; Trace;  #27; 2026-06-01T18:10:10.866993427; Channel(SysDvl); Thread(pool-65-thread-6); Actor(Ping); Method(s2a.leucine.actors.ControlActor.sendEnvelope(envelope=s2a.leucine.actors.BareActor$Envelope@1e50b49f)); Pong/Pause, letter=Stop, sender=Ping)
+Log( 32; Trace;  #28; 2026-06-01T18:10:10.867034302; Channel(SysDvl); Thread(pool-65-thread-6); Actor(Ping); Method(s2a.leucine.actors.ProcessActor.processTrigger(coreTask=true)); Pong/Pause)
+Log( 33; Trace;  #29; 2026-06-01T18:10:10.867063536; Channel(SysDvl); Thread(pool-65-thread-6); Actor(Ping); Method(s2a.leucine.actors.ProcessActor.processPlay(reset=true)); Pong/Pause
+Log( 34; Trace;  #30; 2026-06-01T18:10:10.867206560; Channel(SysDvl); Thread(pool-65-thread-6); Method(s2a.leucine.actors.ProcessActor.processExit(dropped=List())); Ping/Play)
+Log( 35; Trace;  #31; 2026-06-01T18:10:10.867300376; Channel(SysDvl); Thread(pool-65-thread-7); Method(s2a.leucine.actors.ProcessActor.processLoop(init=false)); Pong/Play)
+Log( 36; Trace;  #32; 2026-06-01T18:10:10.867346215; Channel(SysDvl); Thread(pool-65-thread-7); Actor(Pong); Method(s2a.leucine.actors.ProcessActor.processEnvelope(envelope=s2a.leucine.actors.BareActor$Envelope@1e50b49f)); Pong/Play letter=Stop sender=Ping)
+Log( 37; Trace;  #33; 2026-06-01T18:10:10.867384627; Channel(SysDvl); Thread(pool-65-thread-7); Actor(Pong); Method(s2a.leucine.actors.ControlActor.sendEnvelope(envelope=s2a.leucine.actors.BareActor$Envelope@14d5cc33)); Ping/Pause, letter=Stop, sender=Pong)
+Log( 38; Trace;  #34; 2026-06-01T18:10:10.867418563; Channel(SysDvl); Thread(pool-65-thread-7); Actor(Pong); Method(s2a.leucine.actors.ProcessActor.processTrigger(coreTask=true)); Ping/Pause)
+Log( 39; Trace;  #35; 2026-06-01T18:10:10.867450907; Channel(SysDvl); Thread(pool-65-thread-7); Actor(Pong); Method(s2a.leucine.actors.ProcessActor.processPlay(reset=true)); Ping/Pause
+Log( 40;  Warn;   #1; 2026-06-01T18:10:10.867606158; Channel(AppPrd); Thread(pool-65-thread-7); Actor(Pong); Method(first.PongActor.receive); Pong received Stop)
+Log( 41; Trace;  #36; 2026-06-01T18:10:10.867704482; Channel(SysDvl); Thread(pool-65-thread-8); Method(s2a.leucine.actors.ProcessActor.processLoop(init=false)); Ping/Play)
+Log( 42; Trace;  #37; 2026-06-01T18:10:10.867755322; Channel(SysDvl); Thread(pool-65-thread-8); Actor(Ping); Method(s2a.leucine.actors.ProcessActor.processEnvelope(envelope=s2a.leucine.actors.BareActor$Envelope@14d5cc33)); Ping/Play letter=Stop sender=Pong)
+Log( 43;  Warn;   #2; 2026-06-01T18:10:10.867781323; Channel(AppPrd); Thread(pool-65-thread-8); Actor(Ping); Method(first.PingActor.receive); Ping received Stop)
+Log( 44; Trace;  #38; 2026-06-01T18:10:10.867819828; Channel(SysDvl); Thread(pool-65-thread-7); Actor(Pong); Method(s2a.leucine.actors.ControlActor.stop(value=Direct)); Pong/Play)
+Log( 45; Trace;  #39; 2026-06-01T18:10:10.867970732; Channel(SysDvl); Thread(pool-65-thread-8); Actor(Ping); Method(s2a.leucine.actors.ControlActor.stop(value=Direct)); Ping/Play)
+Log( 46; Trace;  #40; 2026-06-01T18:10:10.868093456; Channel(SysDvl); Thread(pool-65-thread-7); Actor(Pong); Method(s2a.leucine.actors.ControlActor.stopWith(finish=false)); Pong/Play)
+Log( 47; Trace;  #41; 2026-06-01T18:10:10.868143051; Channel(SysDvl); Thread(pool-65-thread-8); Actor(Ping); Method(s2a.leucine.actors.ControlActor.stopWith(finish=false)); Ping/Play)
+Log( 48; Trace;  #42; 2026-06-01T18:10:10.868299863; Channel(SysDvl); Thread(pool-65-thread-7); Method(s2a.leucine.actors.ProcessActor.processExit(dropped=List())); Pong/Stop)
+Log( 49; Trace;  #43; 2026-06-01T18:10:10.868326476; Channel(SysDvl); Thread(pool-65-thread-8); Method(s2a.leucine.actors.ProcessActor.processExit(dropped=List())); Ping/Stop)
+Log( 50; Trace;  #44; 2026-06-01T18:10:10.868353681; Channel(SysDvl); Thread(pool-65-thread-7); Method(s2a.leucine.actors.ProcessActor.processStop(dropped=List(),finish=false)); Pong/Stop)
+Log( 51; Trace;  #45; 2026-06-01T18:10:10.868369015; Channel(SysDvl); Thread(pool-65-thread-8); Method(s2a.leucine.actors.ProcessActor.processStop(dropped=List(),finish=false)); Ping/Stop)
+Log( 52; Trace;  #46; 2026-06-01T18:10:10.869040406; Channel(SysDvl); Thread(pool-65-thread-9); Method(s2a.leucine.actors.ProcessActor.processTerminate(complete=true)); Ping/Stop)
+Log( 53; Trace;  #47; 2026-06-01T18:10:10.869066570; Channel(SysDvl); Thread(pool-65-thread-10); Method(s2a.leucine.actors.ProcessActor.processTerminate(complete=true)); Pong/Stop)
+Log( 54;  Info;   #5; 2026-06-01T18:10:11.874537054; Channel(SysPrd); Thread(sbt-bg-threads-1); Method(s2a.leucine.actors.ActorLogger.stop); Logger stopped.)
+```
 
 
 
