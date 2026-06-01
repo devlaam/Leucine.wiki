@@ -107,6 +107,8 @@ You can see the code in [action](<LINK>) in Scastie. Observe the following:
 - Shows from which method the log was called.
 - Shows the actual message at the end.
 
+#### <a name="leveltiming">Changing runLevel and timing</a>
+
 However, the first thing we most likely want to change is the log level and timing resolution. This can simply be done on
 the Logger object itself. Change the code to
 
@@ -229,6 +231,61 @@ For every day use, setting the level for the logging may be enough for 90% of th
 we need to focus on a particular issue, you may need more refined tools. That will be discussed below.
 
 
+#### Manual definition of the settings
+
+For most applications it is easiest to start with one of the predefined settings traits, such as
+`ProductionLoggerSettings`, `BetaTestLoggerSettings`, or `DevelopmentLoggerSettings`. When you need
+full control, you can define the settings manually.
+
+A logger must define both compile-time settings and runtime settings. The compile-time settings should
+normally be written as `final val`, because the logger uses inline decisions and compile-time folding
+to remove unnecessary logging code where possible.
+
+The settings that need to be defined are:
+
+| Setting            | Meaning                                                         | Explanation |
+| ------------------ | ----------------------------------------------------------------|-------------|
+| `fixLevel`         | Compile-time level. Lower-priority calls are from the code.     | [link](#leveltiming)|
+| `runLevel`         | Runtime level. Determines which compiled-in calls are accepted. | [link](#leveltiming)|
+| `incidentLevel`    | Level at which entries are counted as incidents in actors.      | [link](#incident)|
+| `fullPath`         | Display class/object/method paths instead of concise names.     | [link](#trace)|
+| `fullParameters`   | Include method parameters where trace logging supports it.      | [link](#trace)|
+| `showConfidential` | Choose confidential or public message text for sensitive logs.  | [link](#confidential)|
+| `showChannels`     | Select which channels may publish log statements.               | [link](#channels)|
+| `spooling`         | Decide when entries are sent for external processing            | [link](#spooling)|
+| `timing`           | Select timestamp precision: Second, millisecond or nanosecond.  | [link](#leveltiming)|
+| `filter`           | Runtime filter on source, actor, or message content.            | [link](#filter)|
+| `localSettings`    | Allow actors to override log level and timing locally.          | [link](#local)|
+
+
+For example, this defines a complete set:
+
+```Scala
+import scala.concurrent.duration.*
+import s2a.leucine.actors.*
+import ActorLogger.*
+import ActorLogger.Channel.*
+
+trait MyLoggerSettings:
+
+  // Compile-time settings
+  final val fixLevel         = Level.Info
+  final val fullPath         = false
+  final val fullParameters   = false
+  final val showConfidential = false
+  final val showChannels     = ShowChannels((SysPrd, AppPrd, AppDvl))
+  final val spooling         = Spooling.Periodic(size=100, time=1.minute, level=Level.Error)
+  final val localSettings    = false
+  final val incidentLevel    = Level.Warn
+
+  // Runtime settings
+  def runLevel = Level.Info
+  def timing   = Timing.Recent
+  def filter   = Filter.Pass
+```
+The meaning of the parameters will be discussed in more detail below.
+
+
 #### Postponed construction of the message string.
 In most situations the messages in log statements are short, constant strings. However, sometimes there may be
 a need to incorporate data in the string, or do a lengthy or time intensive operation for the string. It would
@@ -252,7 +309,7 @@ or just minimal substitutions, just use the regular variant. Due to the compile 
 
 
 
-#### Runtime filtering of logging
+#### <a name="filter">Runtime filtering of logging</a>
 As you have seen each log caries along the actor name and source path. This information is
 collected at runtime. To focus your research on a particular problem, you can filter
 on this data. To achieve this, implement your own instance of `Filter`. This class should
@@ -275,14 +332,13 @@ This combination may not be that usable in real life, but it illustrates the ide
 
 
 
-#### Shielding confidential information
+#### <a name="confidential">Shielding confidential information</a>
 Sometimes the most useful diagnostic message contains information that should not appear in production
-logs, for example user names, tokens, passwords, etc.
-`LogAid` supports this by offering logging calls with two messages: a confidential version and a
-public version.
+logs, for example user names, tokens, passwords, etc. `LogAid` supports this by offering logging calls
+with two messages: a confidential version and a public version.
 
 When `showConfidential` is set to `true`, the confidential message is used. When it is `false`, the public
-message is used. In production, showConfidential should normally be false.
+message is used. In production, `showConfidential` should normally be false.
 ```Scala
 Logger.info(
   confidentialMesssage = s"Login failed for user=$userName from $ip",
@@ -319,7 +375,7 @@ hide confidential information.
 
 
 
-#### The concept of channels
+#### <a name="channels">The concept of channels</a>
 As also was show in the examples is that each log is published into a channel. There are four predefined channels. These are:
 `SysPrd`,`SysDvl`, `AppPrd`, `AppDvl`. The first two a reserved for logs that are generated from within Leucine itself,
 the second two are
@@ -420,59 +476,6 @@ inline def trace[CH <: Channel](channel: CH, withParameters: Boolean, message: S
 The parameter `withParameters` overrides the general setting of `fullParameters`, which can be handy
 to locally get some more information without flooding the log with parameters on all trace calls.
 
-
-#### Manual definition of the settings
-
-For most applications it is easiest to start with one of the predefined settings traits, such as
-`ProductionLoggerSettings`, `BetaTestLoggerSettings`, or `DevelopmentLoggerSettings`. When you need
-full control, you can define the settings manually.
-
-A logger must define both compile-time settings and runtime settings. The compile-time settings should
-normally be written as `final val`, because the logger uses inline decisions and compile-time folding
-to remove unnecessary logging code where possible.
-
-The settings that need to be defined are:
-
-| Setting            | Meaning                                                                |
-| ------------------ | ---------------------------------------------------------------------- |
-| `fixLevel`         | Compile-time level. Lower-priority calls may be removed from the code. |
-| `runLevel`         | Runtime level. Determines which compiled-in calls are accepted.        |
-| `incidentLevel`    | Level at which entries are counted as incidents in actors.             |
-| `fullPath`         | Use full class/object/method paths instead of concise names.           |
-| `fullParameters`   | Include trace parameters where trace logging supports it.              |
-| `showConfidential` | Choose confidential or public message text for sensitive logs.         |
-| `showChannels`     | Select which channels are visible.                                     |
-| `spooling`         | Decide whether entries are processed directly or periodically.         |
-| `timing`           | Select timestamp precision: `Recent`, `Millis`, or `Nanos`.            |
-| `filter`           | Runtime filter on source, actor, or message content.                   |
-| `localSettings`    | Allow actors to override level and timing locally.                     |
-
-
-For example:
-
-```Scala
-import scala.concurrent.duration.*
-import s2a.leucine.actors.*
-import ActorLogger.*
-import ActorLogger.Channel.*
-
-trait MyLoggerSettings:
-
-  // Compile-time settings
-  final val fixLevel         = Level.Info
-  final val fullPath         = false
-  final val fullParameters   = false
-  final val showConfidential = false
-  final val showChannels     = ShowChannels((SysPrd, AppPrd, AppDvl))
-  final val spooling         = Spooling.Periodic(size=100, time=1.minute, level=Level.Error)
-  final val localSettings    = false
-  final val incidentLevel    = Level.Warn
-
-  // Runtime settings
-  def runLevel = Level.Info
-  def timing   = Timing.Recent
-  def filter   = Filter.Pass
-```
 
 
 
@@ -577,7 +580,7 @@ When you define your own spooler, it is also possible to integrate the spooler a
 
 
 
-#### Actor specific logging
+#### <a name="actorlocal">Actor specific logging</a>
 When an actor mixes in `LogAid`, logging becomes actor-aware. The actor gets its own local log holder while it is executing.
 This has three advantages:
 
@@ -640,7 +643,7 @@ fixLevel is `Warn`.
 
 
 
-#### Incident counting
+#### <a name="incident">Incident counting</a>
 LogAid distinguishes between ordinary log entries and incidents. An incident is any entry at or above the
 configured incidentLevel. For example, with:
 ```Scala
@@ -676,7 +679,7 @@ For production, `Warn` is usually a good default: it ignores normal operational 
 
 
 
-#### Tracing system calls
+#### <a name="trace">Tracing system calls</a>
 We already saw that it is possible to define tracing methods in your code with the `log.trace()`
 method and the `runLevel` and `fixLeve` set to `Trace`. Leucine itself has also defined `log.trace()`
 methods on almost all its internal actor calls. This gives the user the possibility to see what is
@@ -704,6 +707,10 @@ trait SystemTraceLoggerSettings:
   def timing   = Timing.Nanos
   def filter   = Filter.Pass
 ```
+Here we set `fullParameters` to true, this make the trace call to incorporate the
+parameters and values that were found in the preceding call. With the `fullPath` parameter
+to true the complete class/method path of each class is used instead of just the class/method
+name.
 
 With the ping-pong program from above this results in:
 ```
