@@ -121,9 +121,12 @@ When this is run, we get:
 Log(  1;  Warn;   #1; 2026-05-23T21:21:00.316; Channel(AppPrd); Thread(pool-1-thread-8); Actor(Pong); Method(PongActor.receive); Pong received Stop)
 Log(  2;  Warn;   #2; 2026-05-23T21:21:00.316; Channel(AppPrd); Thread(pool-1-thread-9); Actor(Ping); Method(PingActor.receive); Ping received Stop)
 ```
-So only the log entries with level 'Warn' are shown, and the timing resolution has increased to milliseconds. However, since we are
-using `ProductionLoggerSettings` we can only increase the log level, since these settings contain a `fixLevel` parameter set to
-`Level.Info`. This means that all lower level log statements (such as `Debug`) were removed from the code at compile time. Should we want to see those we can make use of one of the other predefined settings (`BetaTestLoggerSettings` or `DevelopmentLoggerSettings`) or completely define our own. The latter will be discussed in the section "Advanced setup" below.
+So only the log entries with level 'Warn' are shown, and the timing resolution has increased to milliseconds.
+However, since we are using `ProductionLoggerSettings` we can only increase the log level, since these settings
+contain a `fixLevel` parameter set to `Level.Info`. This means that all lower level log statements (such as `Debug`)
+were removed from the code at compile time. Should we want to see those we can make use of one of the other
+predefined settings (`BetaTestLoggerSettings` or `DevelopmentLoggerSettings`) or completely define our own.
+The latter will be discussed in the section "Advanced setup" below.
 
 
 
@@ -240,15 +243,14 @@ object Main
   Logger.debug(Slow(s"The database call gives: ${call.database()}"))
   //... more code ...
 ```
-The framework guarantees the string will be constructed only once, at the latest possible moment.
+The framework guarantees the string will be constructed no more than once, at the latest possible moment.
+
 Note that this is useful mostly for situations that indeed have already some overhead of their own. Since the
 packing of the string, use of a `lazy val` internally etc also brings its own overhead. So for constant strings
 or just minimal substitutions, just use the regular variant. Due to the compile time removal of the log statements
-(which includes most, if not all, situations when in production) there is no difference.
+(which includes most, if not all, situations when in production) there is no real difference.
 
-An other point of attention is that for `Slow` strings, the moment of evaluation is later and from an other
-thread. So the construction of the string should not contain mutable variables. This side effect is
-absent for strings constructed at the spot. So this is the save choice.
+
 
 #### Runtime filtering of logging
 As you have seen each log caries along the actor name and source path. This information is
@@ -359,7 +361,7 @@ object Main:
     Logger.debug("main called") // Will not be shown, since AppDvl is not in showChannels
 ```
 A few remarks to close with, if you want:
--  to shut of all channels, use `ShowChannels(())`. Mark the double brackets! All logging except `Fatal`
+-  to silence all channels, use `ShowChannels(())`. Mark the double brackets! All logging except `Fatal`
 will be stopped. The level `Fatal` is technically not published in a channel, but always passes.
 - to just one channel to pass, use `ShowChannels((MyChannel1))`
 - all channels to pass use, `ShowChannels((Pass))`.
@@ -514,7 +516,9 @@ here is that `actF2` precedes `actS2` (apart from the ordering within the same a
 
 
 #### Manual handling of the processing
-LogAid separates the creation of log entries from their final processing. This keeps actors fast: they can collect entries locally, while the actual transfer to the console, a file, a database, or an external logging framework can happen later.
+LogAid separates the creation of log entries from their final processing. This keeps actors fast: they can
+collect entries locally, while the actual transfer to the console, a file, a database, or an external logging
+framework can happen later.
 
 The simplest processing implementation is to print every entry:
 ```Scala
@@ -574,7 +578,8 @@ When you define your own spooler, it is also possible to integrate the spooler a
 
 
 #### Actor specific logging
-When an actor mixes in `LogAid`, logging becomes actor-aware. The actor gets its own local log holder while it is executing. This has three advantages:
+When an actor mixes in `LogAid`, logging becomes actor-aware. The actor gets its own local log holder while it is executing.
+This has three advantages:
 
 1. log collection is faster, because entries can be collected locally during actor execution;
 2. entries know in which actor they were created;
@@ -614,9 +619,11 @@ class Calculator(name: String) extends AcceptActor(Calculator, name), LogAid(Log
     // more code
 ```
 
-Only call `logSettings` from the actor constructor or while the actor is handling a message. Do not call it from outside the actor or from a future, because the setting belongs to the actor’s local execution context.
+Only call `logSettings` from the actor constructor or while the actor is handling a message. Do not call it from outside the
+actor or from a future, because the setting belongs to the actor’s local execution context.
 
-If `localSettings` is false, calls to `logSettings` are ignored. This is useful in production when the logger configuration must be uniform across the whole application.
+If `localSettings` is false, calls to `logSettings` are ignored. This is useful in production when the logger configuration
+must be uniform across the whole application.
 
 ```Scala
 trait ProductionSettings:
@@ -626,8 +633,10 @@ trait DevelopmentSettings:
   final val localSettings = true
 ```
 
-Without the mixin `LogAid`, logging calls can still be made, but they do not benefit from the same actor-local collection and actor-specific incident reporting. Therefore, actors that produce logs should normally mix in `LogAid`. Note that the fixLevel supersedes any local setting. So you cannot bring `Info` logs back by setting the local level to `Info` when the fixLevel
-is `Warn`.
+Without the mixin `LogAid`, logging calls can still be made, but they do not benefit from the same actor-local collection
+and actor-specific incident reporting. Therefore, actors that produce logs should normally mix in `LogAid`. Note that the
+fixLevel supersedes any local setting. So you cannot bring `Info` logs back by setting the local level to `Info` when the
+fixLevel is `Warn`.
 
 
 
