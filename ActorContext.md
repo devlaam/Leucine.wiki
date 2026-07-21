@@ -8,7 +8,7 @@ always be available as a given. This context organizes the computation
 for `Actor` just as the standard `ExecutionContext` for `Future` does.
 At the same time this isolates you from the platform by having an
 platform dependent implementation for the JVM, JS and Native.
-Even if the platform is single threaded (like JS and Native for now)
+Even if the platform is single threaded (like JS)
 they still work as multithreaded to the user, as long as you do
 not block in any actor. This is, by the way, a bad idea on a
 multithreaded platform as well.
@@ -62,9 +62,9 @@ scheduler, takes care of the timers etc. This extra layer may come
 at some performance loss though, compared to an implementation that
 runs directly on the metal.
 
-But, given the fact that Scala Native is not yet multithreaded, Leucine
-uses a version of the emulator to make it run as if it where
-multithreaded on Native. This appears to run reasonably fast.
+Before Scala Native became multithreaded, Leucine
+used a version of the emulator to make it run as if it where
+multithreaded. This appeared to run reasonably fast.
 
 ### You own `ActorContext`
 If you want to have extra functionality present in your context you can define
