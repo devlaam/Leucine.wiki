@@ -1,5 +1,7 @@
 ## Actors in general
 
+This page was written by ChatGPT 3
+
 ### What are Actors
 
 Actors are a programming model for concurrency and parallelism. They are a way of organizing and coordinating concurrent computations, where each actor represents a separate unit of execution. Each actor has its own mailbox for receiving messages, and can send messages to other actors. The mailbox is filled by messages from other actors, and managed by the framework. The user only needs to program the message handling itself. The fundamental idea behind actors is that they are independent, isolated units of computation that communicate only through messages. This makes it easier to reason about concurrent programs, since each actor is responsible only for its own state and can only modify it through the messages it receives. This also isolates the programming logic completely from the underlying threading model, being it single or multiple threaded.

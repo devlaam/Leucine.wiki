@@ -1,8 +1,6 @@
 ## `LogAid`: Logging without locking
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
-
-$\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 Logging is usually provided by some external logging framework. However, if you make use
@@ -65,8 +63,8 @@ class PongActor extends WideActor(PongActor,"Pong"), LogAid(Logger) :
       Logger.warn("Pong received Stop")
       stop(Actor.Stop.Direct)
 
-object PongActor extends WideDefine, Stateless
-object PingActor extends WideDefine, Stateless
+object PongActor extends WideDefine
+object PingActor extends WideDefine
 
 object Letters :
   case object Ping  extends Actor.Letter[Actor]

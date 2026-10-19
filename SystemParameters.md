@@ -1,6 +1,6 @@
 ## `SystemParameters`: Use `DefaultParameters` of roll your own.
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 As with any library, there are some parameters that are needed during
@@ -20,26 +20,44 @@ each instance of `ActorContext` is parameterized with some system
 parameters. The signature of the class is:
 ```Scala
 /** Trait to define the parameters needed for the context and platform classes to run. */
-trait SystemParameters :
-  /** The natural time the system pauses when there are no tasks. The use is platform dependent. */
-  def idleThreadPause: FiniteDuration
-  /** The average thread load per core. Override to change. This is only used on multithreaded platforms. */
-  def threadsPerCore: Int
+trait SystemParameters extends ContextParameters, PlatformParameters
+```
+with
+```Scala
+/** Trait to define the parameters needed for the context classes to run. */
+trait ContextParameters :
   /** The prefix used in actor names for actors that are workers */
   def workerPrefix: String
-  /** The character that will be used in the full name definitions of the actors. */
+
+  /** The character that will be used in the full name definitions of the actors.*/
   def familyPathSeparator: Char
+
   /** Global maximum number of letters per mailbox. */
   def maxMailboxSize: Int
+
   /** The minimal number of poll loops (from the guard) for an actor to be considered silent. */
   def silentStop: Int
+
+  /** Start all actors directly after construction. Eliminates the need for start(). */
+  def autoStart: Boolean
 ```
-an the default implementation that is used is:
+and
+```Scala
+/** Trait to define the parameters needed for the platform classes to run. */
+trait PlatformParameters :
+
+  /** The natural time the system pauses when there are no tasks. The use is platform dependent. */
+  def idleThreadPause: FiniteDuration
+
+  /** The average thread load per core. Override to change. This is only used on multithreaded platforms. */
+  def threadsPerCore: Int
+```
+and the default implementation that is used is:
 ```Scala
 /**
  * Default parameters for the system you may use. If other values are needed, construct an instance
  * of your own and initialize the ActorImplementation with that. You may of course also write a
- * completely new ActorImplementation. */
+ * completely new ActorImplementation.  */
 object DefaultSystem extends SystemParameters :
   val idleThreadPause: FiniteDuration = 10.millis
   val threadsPerCore: Int             = 4
@@ -47,6 +65,7 @@ object DefaultSystem extends SystemParameters :
   val familyPathSeparator: Char       = '.'
   val maxMailboxSize: Int             = Int.MaxValue
   val silentStop: Int                 = 3
+  val autoStart: Boolean              = false
 ```
 These values should be good for every day use, but feel free to experiment with them.
 
@@ -64,6 +83,7 @@ object MySystem extends SystemParameters :
   val familyPathSeparator: Char       = '.'
   val maxMailboxSize: Int             = 100         /* Not more than 100 messages in the box */
   val silentStop: Int                 = 3
+  val autoStart: Boolean              = true        /* Compliant with your code written for version < 0.7 */
 ```
 then the `ActorContext` implementation becomes:
 ```Scala
@@ -89,15 +109,16 @@ object MySystem extends SystemParameters :
   val familyPathSeparator: Char       = '.'
   val maxMailboxSize: Int             = 100         /* Not more than 100 messages in the box */
   val silentStop: Int                 = 3
+  val autoStart: Boolean              = true        /* Compliant with your code written for version < 0.7 */
 
 given ActorContext = ActorContext.ActorContexDirectImplementation(MySystem)
 
 /* Simple ticker example */
-class Ticker extends AcceptActor(Ticker,"Ticker") :
+class Ticker extends AcceptActor(Ticker,"Ticker"), StateAid(Ticker.initial) :
   import Actor.Stop
 
   /* In receive we handle the incoming letters. */
-  final protected def receive(letter: Letter, sender: Sender): Receive = (state: State) => {
+  final protected def receive(letter: Letter, sender: Sender): Receive =
     /* In this example, we do not care about the letters that much, but more about the state. */
     state match
       case Ticker.Tick(value: Int) =>
@@ -113,7 +134,7 @@ class Ticker extends AcceptActor(Ticker,"Ticker") :
         /* As long as we are below 10 we continue the work, otherwise we stop. */
         if value<5 then this ! Ticker.Work else stop(Stop.Finish)
         /* Change the state to a new one. This is obligatory. */
-        Ticker.Tick(value+1) }
+        Ticker.Tick(value+1)
 
 object Ticker extends AcceptDefine :
   /* The ticker only excepts one letter */
@@ -195,12 +216,3 @@ TRACE Ticker/Stop: processTerminate(complete=true)
 ```
 The ` null/Start` are a consequence of calling the name during the object construction.
 This field is not yet populated. [See this in action in Scastie](https://scastie.scala-lang.org/devlaam/hOzY0vpVSTGxAdK9pBvbwQ/5).
-The long definition in Scastie:
-```Scala
-given ActorContext = ActorContext.ActorContexDirectImplementation(MySystem)
-```
-will not be needed any more from version 0.5.1, then you can use:
-```Scala
-given ActorContext = ActorContext.DirectImplementation(MySystem)
-```
-

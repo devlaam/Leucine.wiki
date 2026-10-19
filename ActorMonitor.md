@@ -1,6 +1,6 @@
 ## `ActorMonitor`: Trace what the actors are doing
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 The behavior in small actor systems is usually simple enough
@@ -76,7 +76,7 @@ object Monitor extends GlobalMonitor :
   import MonitorAid.{Trace, Action, Tracing}
   /* Custom method to show the results obtained so far. Since this example only has one short
    * run the results are show at the end. */
-  def show(samples: Boolean = false, postsAndTraces: Boolean = false): Unit = report(println,samples,postsAndTraces,postsAndTraces)
+  def show(samples: Boolean = false, details: Boolean = false): Unit = report(println,samples,details,details,details)
   /* This is a short running application, probe often */
   def probeInterval: FiniteDuration = 5.seconds
   /* Global setting of tracing. Here we enable it for all actors. Since the personal setting is Default
@@ -91,7 +91,7 @@ displaying for us. This report method has the following signature:
    * action is performed outside the the probe loop, data may not be entirely consistent. If this is
    * needed, act upon the Trigger callbacks. This is typically used for small actor systems at the
    * end of the applications lifetime. */
-  def report(writeln: String => Unit, showSamples: Boolean, showPosts: Boolean, showTraces: Boolean): Unit
+  def report(writeln: String => Unit, showSamples: Boolean, showPosts: Boolean, showTraces: Boolean, showLogs: Boolean): Unit =
 ```
 so with a few switches we can get a result quickly, without having to implement many
 callback functions. The output is routed to the `writeln` function, which we choose
@@ -168,7 +168,7 @@ object Main :
    /* Manually stop the actor. */
     tree.stop(Actor.Stop.Finish)
 ```
-and the rest can remain as is. When we run we get the
+and the rest can remain as is. When we run we get$\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$ the
 [following result](https://scastie.scala-lang.org/devlaam/dUfEnYLPTpSDNXjf4lHHTQ/3) (beautified):
 ```
 Created F0

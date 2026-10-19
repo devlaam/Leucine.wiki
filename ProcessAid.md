@@ -1,11 +1,11 @@
 ## `ProcessAid`: Reading letters with partial functions.
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 In Leucine messages are handled through the `receive` method, where `letter`,`sender`
 and `state` are processed at once. So this is a normal function, which returns a `Unit`
-or an `State => State` function object. The idea is that all state is captured in the
+or an `State` type. The idea is that all state is captured in the
 `state: State` that is returned. In Akka untyped however, we have the concept of
 handling the letters through partial functions. Which particular partial function
 will be called is internally kept by the actor and thus is part of the state. One can
@@ -67,8 +67,10 @@ protected def process[Sender <: Accept]: Process[Sender] =
     /* call the teardown handler  */
     switch(new Process.Replace { def process[Sender <: Accept] = teardown } )
 ```
-the syntax presented here is obligatory, for Scala does not support
-polymorphic function objects, thus we pass the generic function via a
+the syntax presented here is obligatory, for Scala did not support
+inferred polymorphic function types (this has changed since
+[Scala version 3.4](https://github.com/scala/scala3/pull/17548) ... stay tuned for an improvement),
+thus we pass the generic function via a
 newly created object. The following options are available:
 ```Scala
 /**
@@ -145,5 +147,5 @@ object PingActor extends RestrictDefine, Stateless :
   case object Stop  extends Letter[Anonymous]
 ```
 The complete application can been seen
-[here in Scastie](https://scastie.scala-lang.org/devlaam/rnMaYfopQYaxAGF8ENR8Bg/9).
+[here in Scastie](https://scastie.scala-lang.org/devlaam/mFXyFOzlSdu5uyzwCw4KFw).
 

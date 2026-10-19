@@ -49,7 +49,8 @@ is resolved.
 
 ### Getting started with different types of Actors
 This section contains the short examples of how to use the different types of actors. Start
-with the first item to get an introduction in the subject.
+with the first item to get an introduction in the subject. Start with the last if you come from Akka and
+want to see the differences between the two frameworks.
 
 * `AcceptActor`: [Receiving your letters from anyone](https://github.com/devlaam/Leucine/wiki/AcceptActor)
 * `SelectActor`: [Select specific actors as senders](https://github.com/devlaam/Leucine/wiki/SelectActor)
@@ -65,12 +66,13 @@ that is not a problem, but if large numbers of actors are needed, it is better t
 what you really need.
 
 * `TimingAid`: [Send letters later, or handle I/O](https://github.com/devlaam/Leucine/wiki/TimingAid)
-* `FamilyAid`: [Actors within a hierarchical structure](https://github.com/devlaam/Leucine/wiki/FamilyAid)$\textcolor{red}{ ^\mbox{\scriptsize{}PUC}}$
+* `FamilyAid`: [Actors within a hierarchical structure](https://github.com/devlaam/Leucine/wiki/FamilyAid)
 * `StashAid`: [Save received letters for later processing](https://github.com/devlaam/Leucine/wiki/StashAid)
 * `ProtectAid`: [Keep mailboxes of manageable size](https://github.com/devlaam/Leucine/wiki/ProtectAid)
 * `ProcessAid`: [Reading letters with partial functions](https://github.com/devlaam/Leucine/wiki/ProcessAid)
+* `StateAid`: [Activate managed state](https://github.com/devlaam/Leucine/wiki/StateAid)
 * `MonitorAid`: [Defining what is traced](https://github.com/devlaam/Leucine/wiki/MonitorAid)
-* `LogAid`: [Logging without locking](https://github.com/devlaam/Leucine/wiki/LogAid)$\textcolor{red}{ ^\mbox{\scriptsize{}PUC}}$
+* `LogAid`: [Logging without locking](https://github.com/devlaam/Leucine/wiki/LogAid)
 
 
 ### Monitoring the actors and lifetime management
@@ -81,7 +83,7 @@ in and outs of this process.
 * `ActorGuard`: [Lifetime management of all actors](https://github.com/devlaam/Leucine/wiki/ActorGuard)
 * `Actor.Stop`: [Different ways to stop an actor](https://github.com/devlaam/Leucine/wiki/ActorStop)
 * `Actor.Mail`: [Catch unhandled letters](https://github.com/devlaam/Leucine/wiki/Unhandled)
-* `ActorMonitor`: [Trace what the actors are doing](https://github.com/devlaam/Leucine/wiki/ActorMonitor)
+* `ActorMonitor`: [Trace what the actors are doing](https://github.com/devlaam/Leucine/wiki/ActorMonitor)$\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$
 
 
 ### Advanced use

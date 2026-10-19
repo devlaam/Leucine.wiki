@@ -1,6 +1,6 @@
 ## `TimingAid`: Send letters later, or handle I/O
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 Any system of services requires that
@@ -78,7 +78,7 @@ the time transmissions.
 class Provider(name: String, interval: FiniteDuration) extends SelectActor(Provider,name), TimingAid :
 
   /* Send a message after four seconds. */
-  post(Provider.Send,interval)
+  post(Provider.Send,interval):Unit
 
   /* Send to the client that we are connected. */
   println(s"Provider constructed for connection $name")
@@ -90,7 +90,7 @@ class Provider(name: String, interval: FiniteDuration) extends SelectActor(Provi
       val datetime = new Date().toString
       println(s"Provider $name says: $datetime")
       /* Send a new message after a new interval seconds. */
-      post(Provider.Send,interval)
+      post(Provider.Send,interval):Unit
 
   /* If this actor is stopped, we must close the connection. */
   override def stopped(cause: Actor.Stop, complete: Boolean) =
@@ -134,7 +134,7 @@ class Server(runtime: FiniteDuration) extends SelectActor(Server,"server"), Timi
   var providers : List[Provider] = Nil
 
   /* Make sure this demo ends after runtime */
-  post(Server.Terminate,runtime)
+  post(Server.Terminate,runtime):Unit
 
   /* Send to the client that we have started. */
   println(s"Server Constructed, will run for $runtime.")
@@ -146,6 +146,8 @@ class Server(runtime: FiniteDuration) extends SelectActor(Server,"server"), Timi
       println(s"Accepted a connection with name: $name.")
       /* We see the providers as workers and generate automatic names for them. */
       providers = new Provider(name,interval) :: providers
+      /* Since the new provider sends only messages to itself, it must be started */
+      providers.head.start()
     /* The request has come to close stop this server. */
     case Server.Terminate =>
       println("Server Termination Request")
@@ -258,8 +260,8 @@ exit
 [success] Total time: 68 s (01:08), completed 27 May 2023, 11:27:42
 sbt:scala3>
 ```
-For the [demonstration in Scastie](https://scastie.scala-lang.org/4Rbos6qUQMqMTAiO3X1uRQ)
-we predefined this input and reduced the runtime to save resources.
+For the [demonstration in Scastie](https://scastie.scala-lang.org/devlaam/080kif2EQCG6CbjfhPwSjg)
+we predefined comparable input and reduced the runtime to save resources.
 
 
 ### Letters send due to an event
@@ -291,11 +293,13 @@ We will not discuss a full new example here, but refer to the
 [Time Server demo](https://github.com/devlaam/Leucine/tree/master/shared/src/main/scala/s2a/leucine/demo/clock).
 In there we have an application similar to the one
 discussed above, but this one serves the time messages over a TCP
-socket. For the Native implementation of the server socket there
-is no other option then to use a blocking Java socket. Since this would
-exhaust our thread pool quickly if left unchanged, we choose to implement
-a timeout of 1ms and probe it using `expect`. The server class (called
-`Listener` here), now reads:
+socket. Prior to version 0.5 of the Native implementation there was only one thread.
+For the server socket there was no other option then to use a blocking Java socket.
+Since this would exhaust our thread pool quickly if left unchanged, we choose to implement
+a timeout of 1ms and probe it using `expect`. Since Leucine is now also multi threading on
+Native, this is not needed anymore.
+
+The server class (called `Listener` here), now reads:
 ```Scala
 /* This class captures the incoming connection an creates a new actor for each. It is derived from
  * SelectActor since we have few letters, with dual use. As a best practice we define the letters Listener
@@ -304,7 +308,9 @@ a timeout of 1ms and probe it using `expect`. The server class (called
  * as well as the ability to wait for an i/o event (with 'expect').
  * Since this Actor spawns other other we want to automatically terminate when it stops, we make it
  * root of the family. Direct children of this actor may receive letters of the type Provider.Letter. */
-class Listener extends SelectActor(Listener,"server"), TimingAid, FamilyRoot, LogInfo :
+class Listener extends SelectActor(Listener,"server"), TimingAid, LogAid(Logger), FamilyRoot() :
+  import Auxiliary.toUnit
+  Logger.trace(Logger.Clock)
 
   /* Time this demo will last. */
   private val runtime = 60.seconds
@@ -316,7 +322,7 @@ class Listener extends SelectActor(Listener,"server"), TimingAid, FamilyRoot, Lo
   private val expectationAnchor = new Object
 
   /* Make sure this server ends after 60 seconds. It is just for testing. */
-  post(Listener.Terminated,runtime,terminationAnchor)
+  post(Listener.Terminated,runtime,terminationAnchor).toUnit
 
   /* First create the generalized serverSocket. This should not fail. */
   private val serverSocket: ServerSocket = new ServerSocketImplementation
@@ -325,12 +331,14 @@ class Listener extends SelectActor(Listener,"server"), TimingAid, FamilyRoot, Lo
    * it uses less resources compared to i/o polling by 'expect'. Anytime a new connection
    * arrives we send a letter to ourselves with the connection enclosed. */
   private val useCallback = serverSocket.onConnect(socket =>
+    Logger.trace(Logger.Clock)
     Logger.debug("Callback called.")
-    send(Listener.Connect(socket),Actor.Anonymous))
+    send(Listener.Connect(socket),Actor.Anonymous).toUnit )
 
   /* See if there anyone knocking on the door. We need this if there is no callback
    * function on the platform available. */
   private def connect: Option[Listener.Letter] =
+    Logger.trace(Logger.Clock)
     /* Test if we have a request for a connection. */
     serverSocket.request()
     /* This may result in an error, if ... */
@@ -353,7 +361,7 @@ class Listener extends SelectActor(Listener,"server"), TimingAid, FamilyRoot, Lo
     /* ... if so report this */
     println("ServerSocket Open on port 8180, try to make a connection.")
     /* ... and wait for the first connection, if needed */
-    if !useCallback then expect(connect,expectationAnchor)
+    if !useCallback then expect(connect,expectationAnchor).toUnit
   else
     /* ... if not report this */
     Logger.warn(s"ServerSocket cannot be opened: ${serverSocket.error}")
@@ -362,27 +370,32 @@ class Listener extends SelectActor(Listener,"server"), TimingAid, FamilyRoot, Lo
 
 
   /* Handle all incoming letters. */
-  final protected def receive(letter: Letter, sender: Sender): Unit = letter match
-    /* The new connection will come in as a letter. */
-    case Listener.Connect(socket) =>
-      Logger.info("Accepted a connection.")
-      /* We see the providers as workers and generate automatic names for them. */
-      val provider = new Provider(socket,this)
-      /* Be ready for a new connection. */
-      if !useCallback then expect(connect,expectationAnchor)
-    /* The request has come to close stop this server. */
-    case Listener.Terminated =>
-      Logger.info("Listener Termination Request")
-      /* Cancel the expectation for a new connection.
-       * BTW, this is automatic in stopDirect, for illustration only. */
-      clearTiming(expectationAnchor)
-      /* Stop the actor. */
-      stop(Actor.Stop.Direct)
+  final protected def receive(letter: Letter, sender: Sender): Unit =
+    Logger.trace(Logger.Clock)
+    letter match
+      /* The new connection will come in as a letter. */
+      case Listener.Connect(socket) =>
+        Logger.info("Accepted a connection.")
+        /* We see the providers as workers and generate automatic names for them. And, since the Providers only
+         * send messages to themselves they must be manually started. */
+        (new Provider(socket,this)).start()
+        /* Be ready for a new connection. */
+        if !useCallback then expect(connect,expectationAnchor).toUnit
+      /* The request has come to close stop this server. */
+      case Listener.Terminated =>
+        Logger.info("Listener Termination Request")
+        /* Cancel the expectation for a new connection.
+         * BTW, this is automatic in stopDirect, for illustration only. */
+        clearTiming(expectationAnchor)
+        /* Stop the actor. */
+        stop(Actor.Stop.Direct)
 
   final protected override def except(letter: Listener.Letter, sender: Sender, cause: Exception, size: Int): Unit =
+    Logger.trace(Logger.Clock)
     Logger.warn(s"Exception Occurred: ${cause.getMessage()}")
 
   final protected override def stopped(cause: Actor.Stop, complete: Boolean) =
+    Logger.trace(Logger.Clock)
     println("Listener stopped")
     /* Decently close this socket. */
     serverSocket.close()

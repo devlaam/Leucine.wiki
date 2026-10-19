@@ -1,11 +1,11 @@
 ## `SelectActor`: Select specific actors as senders.
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 
 With `AcceptActor` we are able to receive messages from any other
-actor. Most of the times, this is to broad an allowance. It would
+actor. Most of the times, this is too broad an allowance. It would
 be better if we are able to select where the letters are coming
 from on the receiving side. `SelectActor` is exactly made for that
 purpose. It allows you to limit the types of the letters, as
@@ -78,7 +78,7 @@ and there are no other sources that are allowed to send messages
 to the server. So we only `Accept` from `Anonymous`.
 Therefore we define the companion object to be:
 ```Scala
-object Server extends SelectDefine, Stateless :
+object Server extends SelectDefine :
   /* Only accept messages from the outside world */
   type Accept = Anonymous
   /* Base type of all Server Letters, sealed enables the compiler to see if we handled them all. */
@@ -91,8 +91,7 @@ object Server extends SelectDefine, Stateless :
 That's it. The `type Accept = ...` should contain all the (types of) actors `Server`
 is able to receive letters from as a union. And `Letter` should be derived from
 `Actor.Letter[Accept]`. This is what the extension on `SelectDefine` requires.
-To keep it simple here we store the state in a `var`, therefore we also
-mix in `Stateless`.
+To keep it simple here we store the state in a `var` and not make use of managed state.
 
 The definition of the class itself is not much longer. There will
 be a `var providers` which holds an provider actor for every new
@@ -149,7 +148,7 @@ to send some time data over the connection.
 
 Therefore the companion object looks like:
 ```Scala
-object Provider extends SelectDefine, Stateless:
+object Provider extends SelectDefine :
   /* Only accept messages from the Server */
   type Accept = Server
   /* Base type of all Provider Letters, sealed enables the compiler to see if we handled them all. */
@@ -190,7 +189,7 @@ the test.
 ### Running
 
 You can copy/paste the code in your editor, or
-[see this run on Scastie](https://scastie.scala-lang.org/devlaam/yJiGUdquS16M5PNxiPKfqg)
+[see this run on Scastie](https://scastie.scala-lang.org/devlaam/OVp4m0CCR5mRHcSFGynbCw)
 (with slight modification of the main loop, for is `StdIn.readLine`
 not supported on that platform). Do not forget to add the following
 preamble in your own code to get this to work:
@@ -243,7 +242,7 @@ Further down this manual we will extend the
 example with timers and family actor aids to
 automate the service even more.
 
-In the demo's you will find an [extended example](https://github.com/devlaam/Leucine/tree/master/shared/src/main/scala/s2a/leucine/demo/clock)
+In the demo's you will find an [extended example](https://github.com/devlaam/Leucine/tree/master/src/main/scala-all/s2a/leucine/demo/clock)
 that provides the service on a raw TCP socket.
 
 ### Protection

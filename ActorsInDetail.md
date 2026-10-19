@@ -75,7 +75,13 @@ Then it may happen that, at the moment actor B produces messages 2 and 3, actor 
 to run so that actor Q processes message 3 and produces 5 before actor P processes 2 and
 produces 4. In this situation actor R will process message 5 before 4.
 
-So, in general there is no way for the user to know in which order messages will arrive
+So, you may think this is a consequence of using multiple threads, but in fact it is not. Even on a system
+with one thread, the order in which the actors are processes may vary, so Q may become before P and we get
+the same situation.
+
+![Message passing with actor order reversed](https://github.com/devlaam/Leucine/wiki/images/SingleThreadReverse.svg)
+
+Therefore, in general there is no way for the user to know in which order messages will arrive
 in the mailbox. If a specific order is required, the actor must first collect all the
 messages that are expected, sort them, and subsequently process them in the required order.
 

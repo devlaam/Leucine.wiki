@@ -1,6 +1,6 @@
 ## `ActorGuard`: Lifetime management of all actors
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 Up to now we made use of natural lifetime management of the actors.
@@ -24,17 +24,14 @@ or not when you call `watch`.
 
 The signature of `watch` is:
 ```Scala
-/**
- * Start watching for actor system completion. This uses polling to see if all actors are
- * done. Do not set the pollInterval to low, for this calls all actors under guard. The minimum is 1
- * second. In practice this time defines the maximum time to wait for the application to terminate
- * after all the work is done. So for servers running days or more 10 seconds to 1 minute may be a good
- * value, for CLI apps, use 2 seconds. Use force if you want to terminate other processes as well when
- * the actors are all completed to shutdown. Note that if some actors have not stopped by themselves,
- * but do not receive messages any more, the application may run indefinitely (this
- * is platform dependent). In that case you may need to call context.showdown(true/false) somewhere
- * manually. The function complete() is called after all actors have stopped. Calling the watch method
- * may be needed to start the actor system depending on the platform. */
+  /**
+   * Start watching for actor system completion. This uses polling to see if all actors are done.
+   * Do not set the pollInterval to low, for this calls all actors under guard. The minimum is 1
+   * second. In practice this time defines the maximum time to wait for the application to terminate
+   * after all the work is done. So for servers running days or more 10 seconds to 1 minute may be a
+   * good value, for CLI apps, use 2 seconds. Use force if you want to terminate other processes as
+   * well when the actors are all completed to shutdown. The function complete() is called after all
+   * actors have stopped. Calling the watch method may be needed to start the actor system. */
 def watch(force: Boolean, pollInterval: FiniteDuration, complete: () => Unit = () => ())(using context: ActorContext): Unit
 ```
 
@@ -96,14 +93,13 @@ need to send a letter to it, do a match on the expected type.
 You can register a function at `ActorGuard.failed(..)` with the signature:
 ```Scala
 /**
- * Here you register a handler for failed messages. This includes all messages
- * that are fused at sending, cause an exception that is not catched by the user,
- * is unmatched (manually added) or is left over as unprocessed when the actor
- * stops prematurely. The post handler can be called in any context, so the
- * execution should be very brief. It is for logging, or post processing by
- * sending it to an other actor. Nothing more. Define this handler at the
- * beginning of your application and make sure it is only defined once.
- **/
+ * Here you register a handler for failed messages. This includes all messages that
+ * are refused at sending, cause an exception that is not catched by the user, is
+ * unmatched (manually added) or is left over as unprocessed when the actor stops
+ * prematurely. The post handler can be called in any context, so the execution should
+ * be very brief. It is for logging, or post processing by sending it to an other actor.
+ * Nothing more. Define this handler at the beginning of your application and make sure
+ * it is only defined once.  */
 def failed(post: Actor.Post => Unit): Unit
 ```
 to get a report on all messages that were not regularly processed. This could be

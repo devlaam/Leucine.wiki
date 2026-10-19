@@ -1,6 +1,6 @@
 ## Unhandled messages
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 When you first define your system, it is along the
@@ -95,7 +95,7 @@ for you, and saved for later inspection, see below.
 If you make use of stateful actor, you must end the handler with the new
 state you want to be used. Usually that will be just the old state, thus:
 ```Scala
-def receive(letter: Letter, sender: Sender): Receive = (state: State) => (letter,sender) match
+def receive(letter: Letter, sender: Sender): State) = (letter,sender) match
   ... /* All your cases */
   case _  => unmatched(letter,sender); state
 ```

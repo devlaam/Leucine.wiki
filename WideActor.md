@@ -1,6 +1,6 @@
 ## `WideActor`: Receive any letter from anyone
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 The `WideActor` is an actor that effectively eliminates the need
@@ -85,7 +85,7 @@ by sending `Start` to the `PingActor`, as if the
 its state to accept `Pong` only. After the `Pong` comes
 in from the `PongActor`, the `PingActor` changes it state again to wait for `Stop`.
 
-You can see the code in [action](https://scastie.scala-lang.org/Fdr2BLRQRWyKRpaaKNyZZA) in Scastie.
+You can see the code in [action](https://scastie.scala-lang.org/devlaam/4PbwnZM3QbifwR4fYCLFTQ) in Scastie.
 The result being:
 ```
 Ping received Start
@@ -124,11 +124,10 @@ object Letters :
 ```
 
 #### Define companion objects for each actor
-For the `PongActor` this is extremely short, we just need to state
-that we are stateless. There are no other types to define
-since the Letters are all defined in one object.
+For the `PongActor` this is extremely short, we just need to extend WideDefine.
+There are no other types to define since the Letters are all defined in one object.
 ```Scala
-object PongActor extends WideDefine, Stateless
+object PongActor extends WideDefine
 ```
 For `PingActor` this is a little more involved since we utilize
 the `State` here. See below.
@@ -213,7 +212,7 @@ object Main :
 ```
 
 #### Running
-The collection of all code can be [seen in action](https://scastie.scala-lang.org/devlaam/4PbwnZM3QbifwR4fYCLFTQ) in Scastie. The
+The collection of all code can be [seen in action](https://scastie.scala-lang.org/devlaam/4XPhF7bjQNCeZynC6VkuPg) in Scastie. The
 result after running the code is:
 ```
 Ping received Start
@@ -232,25 +231,25 @@ In this example we treated the conversion of a short program from Akka
 untyped to Leucine with `WideActor`. The next step would be to eliminate the
 `WideActor` in favor of the `SelectActor` or `RestrictActor`. That would bring the required
 robustness of typed Actors back. Just for reference that code is shown below.
-This can be [seen in action](https://scastie.scala-lang.org/devlaam/rnMaYfopQYaxAGF8ENR8Bg/3)
+This can be [seen in action](https://scastie.scala-lang.org/devlaam/4XPhF7bjQNCeZynC6VkuPg/1)
 in Scastie as well.
 ```Scala
 import s2a.leucine.actors.*
 
 given ActorContext = ActorContext.system
 
-class PingActor extends RestrictActor(PingActor) :
+class PingActor extends RestrictActor(PingActor), StateAid(PingActor.State.WaitForStart) :
   import PingActor.State.{WaitForStart,WaitForPong,WaitForStop}
-  def receive[Sender <: Accept](letter: Letter[Sender], sender: Sender): Receive = (state: State) => (letter,sender,state) match
-    case (PingActor.Start, source: PongActor, WaitForStart) =>
+  def receive[Sender <: Accept](letter: Letter[Sender], sender: Sender): Receive = (letter,sender) match
+    case (PingActor.Start, source: PongActor) if state == WaitForStart =>
       println("Ping received Start")
       source ! PongActor.Ping
       WaitForPong
-    case (PingActor.Pong, source: PongActor, WaitForPong) =>
+    case (PingActor.Pong, source: PongActor) if state == WaitForPong =>
       println("Ping received Pong")
       source ! PongActor.Ping
       WaitForStop
-    case (PingActor.Stop, _, WaitForStop) =>
+    case (PingActor.Stop, _) if state == WaitForStop =>
       println("Ping received Stop")
       stop(Actor.Stop.Direct)
       WaitForStart
@@ -265,7 +264,6 @@ object PingActor extends RestrictDefine :
   case object Start extends Letter[PongActor]
   case object Stop  extends Letter[Anonymous]
   enum State extends Actor.State { case WaitForStart, WaitForPong, WaitForStop }
-  def initial = State.WaitForStart
 
 
 class PongActor extends RestrictActor(PongActor) :
@@ -278,7 +276,7 @@ class PongActor extends RestrictActor(PongActor) :
       stop(Actor.Stop.Direct)
     case (_,_) => unmatched(letter,sender)
 
-object PongActor extends RestrictDefine, Stateless :
+object PongActor extends RestrictDefine :
   type Accept = PingActor | Anonymous
   sealed trait Letter[Sender <: Accept] extends Actor.Letter[Sender]
   case object Ping extends Letter[PingActor]
@@ -292,7 +290,8 @@ object Main :
   val pongActor = new PongActor
 
   def main(args: Array[String]): Unit =
-    pingActor.send(PingActor.Start,pongActor)
+    val success = pingActor.send(PingActor.Start,pongActor)
+    if !success then println("Letter not accepted by pingActor")
     Thread.sleep(200)
     pingActor ! PingActor.Stop
     pongActor ! PongActor.Stop

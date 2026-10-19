@@ -1,6 +1,6 @@
 ## `RestrictActor`: Restrict receiving letters per actor.
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 
@@ -85,7 +85,7 @@ freedom. Therefore we choose `RestrictActor`:
 
 ```Scala
 /** Companion object where letters and accepted sender actors are defined. We keep no state. */
-object Text extends RestrictDefine, Stateless :
+object Text extends RestrictDefine :
   /* We only accept letters from the Noise or Access actors or from an anonymous source. */
   type Accept = Access | Noise | Anonymous
   /* Letter is the base type for all letters: */
@@ -106,7 +106,7 @@ the `Anonymous` actor (console) and the latter by the `Noise` actor. So we can
 restrict the letters to these actors each:
 ```Scala
 /** Companion object where letters and accepted sender actors are defined. We keep state manually. */
-object Register extends RestrictDefine, Stateless :
+object Register extends RestrictDefine :
   /* We only accept letters from the Noise actor or from an anonymous source. */
   type Accept = Noise | Anonymous
   /* Letter is the base type for all letters: */
@@ -124,7 +124,7 @@ are the number of random words, as well as their maximum length. This can be
 used for passwords (sort of) and a random piece of text.
 ```Scala
 /** Companion object where letters and accepted sender actors are defined. We keep no state. */
-object Noise extends RestrictDefine, Stateless :
+object Noise extends RestrictDefine :
   /* Only the Access and Text actors may request for random content. */
   type Accept = Register | Text
   /* Letter is the base type for all letters: */
@@ -143,7 +143,7 @@ but we only provide this service to the `Register` or `Text` actor. The
 implementation becomes.
 ```Scala
 /** Companion object where letters and accepted sender actors are defined. We keep state manually. */
-object Access extends RestrictDefine, Stateless :
+object Access extends RestrictDefine :
   /* We only accept letters from the Register or Text actors. */
   type Accept = Register | Text
   /* Letter is the base type for all letters: */
@@ -346,7 +346,7 @@ object Main :
     case _                       => println("Unknown command, type 'help'."); true
 
   /* Loop for each command, give the app some room to handle the request. */
-  def main(args: Array[String]): Unit = while process(StdIn.readLine) do Thread.sleep(100)
+  def main(args: Array[String]): Unit = while process(StdIn.readLine()) do Thread.sleep(100)
 
 ```
 This application relies on the use of the user being able to

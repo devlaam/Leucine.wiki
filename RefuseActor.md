@@ -1,6 +1,6 @@
 ## `RefuseActor`: Offloading a single task
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 
@@ -116,7 +116,7 @@ track of the numbers that have been tested.
 First we define the companion object with the letters that control this actor.
 ```Scala
 /* This is the natural location to define all the letters the actor may receive. */
-object Server extends SelectDefine, Stateless :
+object Server extends SelectDefine :
   /* Only accept messages from myself (required for the Timing) and outside. */
   type Accept = Primer | Anonymous
   /* Base type of all Server Letters, sealed enables the compiler to see if we handled them all. */
@@ -151,7 +151,7 @@ class Server extends SelectActor(Server,"server") :
 
   /* Handle the search for a new prime number */
   private def start(number: Int): Unit =
-    /* Test for positive numbers (note: large than MaxInt cannot arrive here) */
+    /* Test for positive numbers */
     if number < 1
     then println(s"Only positive numbers can be tested.")
     /* Test if we are busy of already know the result for this number. */
@@ -238,6 +238,7 @@ effect.  Also we shortened the waiting times to keep the load for Scastie reason
 If you test this yourself locally do not forget to put the preamble in
 ```Scala
 import scala.collection.immutable.SortedMap
+import scala.io.StdIn
 import s2a.leucine.actors.*
 
 given ActorContext = ActorContext.system

@@ -1,6 +1,6 @@
 ## `MonitorAid`: Defining what is traced.
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 If the application contains many actors things may behave in an unexpected manner.
@@ -270,11 +270,11 @@ x exceeds the value 10, and reports each new state.
 The code reads:
 ```Scala
 /* Simple ticker example */
-class Ticker extends AcceptActor(Ticker,"Ticker") :
+class Ticker extends AcceptActor(Ticker,"Ticker"), StateAid(Ticker.initial) :
   import Actor.Stop
 
   /* In receive we handle the incoming letters. */
-  final protected def receive(letter: Letter, sender: Sender): Receive = (state: State) => {
+  final protected def receive(letter: Letter, sender: Sender): Receive =
     /* In this example, we do not care about the letters that much, but more about the state. */
     state match
       case Ticker.Tick(value: Int) =>
@@ -290,7 +290,7 @@ class Ticker extends AcceptActor(Ticker,"Ticker") :
         /* As long as we are below 10 we continue the work, otherwise we stop. */
         if value<10 then this ! Ticker.Work else stop(Stop.Finish)
         /* Change the state to a new one. This is obligatory. */
-        Ticker.Tick(value+1) }
+        Ticker.Tick(value+1)
 
 object Ticker extends AcceptDefine :
   /* The ticker only excepts one letter */
@@ -330,7 +330,7 @@ tock = 9
 tick = 10
 tock = 11
 ```
-which you can observe [here in Scastie](https://scastie.scala-lang.org/devlaam/hOzY0vpVSTGxAdK9pBvbwQ/4)
+which you can observe [here in Scastie](https://scastie.scala-lang.org/devlaam/cJjSCe97RwKkaWCcINiUNQ)
 
 Now we add the debugging, and must modify the class with the following items to get the actor 'under surveillance':
 - add a parameter to the class `Ticker` (this is optional of course)
@@ -344,7 +344,7 @@ Now we add the debugging, and must modify the class with the following items to 
 This gives:
 ```Scala
 /* Simple example to illustrate debugging capabilities with a local monitor. */
-class Ticker(debug: Boolean) extends AcceptActor(Ticker,"Ticker"), MonitorAid(LocalMonitor(1.second)) :
+class Ticker(debug: Boolean) extends AcceptActor(Ticker,"Ticker"), StateAid(Ticker.initial), MonitorAid(LocalMonitor(1.second)) :
   import Actor.{Post, Stop}
   import MonitorAid.{Action, Sample, Trace, Tracing}
 
@@ -366,7 +366,7 @@ class Ticker(debug: Boolean) extends AcceptActor(Ticker,"Ticker"), MonitorAid(Lo
   probing(debug)
 
   /* In receive we handle the incoming letters. */
-  final protected def receive(letter: Letter, sender: Sender): Receive = (state: State) => {
+  final protected def receive(letter: Letter, sender: Sender): Receive =
     /* In this example, we do not care about the letters that much, but more about the state. */
     state match
       case Ticker.Tick(value: Int) =>
@@ -382,7 +382,7 @@ class Ticker(debug: Boolean) extends AcceptActor(Ticker,"Ticker"), MonitorAid(Lo
         /* As long as we are below 10 we continue the work, otherwise we stop. */
         if value<10 then this ! Ticker.Work else stop(Stop.Finish)
         /* Change the state to a new one. This is obligatory. */
-        Ticker.Tick(value+1) }
+        Ticker.Tick(value+1)
 
 object Ticker extends AcceptDefine :
   /* The ticker only excepts one letter */
@@ -463,4 +463,4 @@ tock = 11
 == TRACE ===> time=18746084, nr=36, action=Initiated, from=Ticker, to=Ticker, mail=Received,  letter=Work
 == TRACE ===> time=19404071, nr=37, action=Completed, from=Ticker, to=Ticker, mail=Processed, letter=Work
 ```
-[See this code run in Scastie](https://scastie.scala-lang.org/devlaam/hOzY0vpVSTGxAdK9pBvbwQ/2)
+[See this code run in Scastie](https://scastie.scala-lang.org/devlaam/cJjSCe97RwKkaWCcINiUNQ/1)

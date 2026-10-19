@@ -1,6 +1,6 @@
 ## `ProtectAid`: Keep mailboxes of manageable size.
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 In normal operation the mailbox will not quickly be full. In fact,
@@ -39,10 +39,10 @@ protected val protectLevel: Int
  * (full = true) and for when mailbox, stash and event queues are all depleted (full = false).
  * Each call happens only once, and you always receive an call signalling empty queues after a
  * a call with full=true was made and before the next call with full=true is made. When stop(Finish)
- * is called the call protectAlarm(false,...) will come after the last letter is processed and but before
- * stopped() is called. When stop(Direct) is called, the protectAlarm(true/false,...) may not come at all.
- * The size parameter reflects the total number of size alarms during the lifetime of the actor
- * up to now, this one included. */
+ * is called the call protectAlarm(false,...) will come after the last letter is processed and but
+ * before stopped() is called. When stop(Direct) is called, the protectAlarm(true/false,...) may
+ * not come at all. The size parameter reflects the total number of size alarms during the lifetime
+ * of the actor up to now, this one included. */
 protected def protectAlarm(full: Boolean, size: Int): Unit
 ```
 With `protectLevel` you set a high level watermark that, if reached triggers the `protectAlarm(true,...)`

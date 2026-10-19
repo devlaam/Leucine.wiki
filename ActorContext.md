@@ -1,6 +1,6 @@
 ## `ActorContext`: Choose from `system,` `emulated` or roll your own.
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 All action takes place against the so called `ActorContext`, which should
@@ -16,11 +16,11 @@ multithreaded platform as well.
 ### Implementations of `ActorContext`
 The signature of the ActorContext reads:
 ```Scala
-trait ActorContext extends PlatformContext with ExecutionContext
+trait ActorContext extends PlatformContext, ExecutionContext, ContextParameters
 ```
 so it implements the standard `ExecutionContext` as well as the
-Leucine specific methods in `PlatformContext`. For each supported
-platform (JVM, JS, Native) there exists a special `ContextImplementation`
+Leucine specific methods in `PlatformContext` and the related `ContextParameters`.
+For each supported platform (JVM, JS, Native) there exists a special `ContextImplementation`
 which ensures every call is handled the correct way for that specific platform.
 For the user this is nice to know, but not that relevant. What however
 may be relevant is how the `ActorContext` itself is implemented by
@@ -57,20 +57,18 @@ end you can use an emulated version of the context:
 given ActorContext = ActorContext.emulated
 ```
 
-It provides its own
-scheduler, takes care of the timers etc. This extra layer may come
-at some performance loss though, compared to an implementation that
-runs directly on the metal.
+It provides its own scheduler, takes care of the timers etc. This extra layer
+may come at a performance loss though, compared to an implementation that
+runs directly on the metal. Everything runs in one big loop on the main thread.
 
-Before Scala Native became multithreaded, Leucine
-used a version of the emulator to make it run as if it where
-multithreaded. This appeared to run reasonably fast.
+Before Scala Native became multithreaded, Leucine used a version of the emulator
+to make it run as if it where multithreaded. This appeared to run reasonably fast.
 
 ### You own `ActorContext`
 If you want to have extra functionality present in your context you can define
 your own `ActorContext.Implementation` it must at least  extend the traits:
 
-- `SystemParameters` to `MySystemParameters`: if needed add you own parameters to the existing ones.
+- `SystemParameters` to `MySystemParameters`: if needed add you own parameters to the [existing ones](https://github.com/devlaam/Leucine/wiki/SystemParameters).
 - `ActorContext` to `MyActorContext`: if needed add your own methods to the existing ones.
 - use one of `ContextImplementation` or `ContextEmulation`. Defining your own is possible,
   but if not for an entirely new platform it does not make much sense.

@@ -1,6 +1,6 @@
 ## `StashAid`: Save received letters for later processing
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 
@@ -84,7 +84,7 @@ object Stack extends AcceptDefine :
   case object Release extends Letter
   /* Print and clean the current Stack. */
   case object Spool extends Letter
-  /* The State contains the Stack and the block situation.*/
+  /* The State contains the Stack and the block situation */
   case class State(values: List[Int], block: Boolean) extends Actor.State :
     def show: String = values.mkString(",")
   /* We must always specify how to start. */
@@ -92,20 +92,20 @@ object Stack extends AcceptDefine :
 ```
 To implement these functions we define:
 ```Scala
-class Stack extends AcceptActor(Stack), StashAid :
+class Stack extends AcceptActor(Stack), StashAid, StateAid(Stack.initial) :
 
-  def receive(letter: Letter): Receive = (state: State) => letter match
+  def receive(letter: Letter, sender: Sender): Receive = letter match
     /* Handle the case a new number arrives. */
     case  Stack.Write(value)  =>
       /* If we are blocked and the number is even ... */
       if state.block && value%2==0
       /* ... store away this message*/
       then { Stash.store(); state }
-      /* otherwise add it to the Stack .*/
+      /* otherwise add it to the Stack */
       else state.copy(value::state.values)
     /* The block on the stash is released */
     case  Stack.Release  =>
-      /* reprocess the stashed messages. */
+      /* reprocess the stashed messages */
       Stash.flush();
       /* Unblock the Stack */
       state.copy(block=false)
@@ -133,7 +133,7 @@ object Main :
     stack.stop(Actor.Stop.Finish)
     Thread.sleep(200)
 ```
-[This produces](https://scastie.scala-lang.org/6eHohNxCRe6tcLs1m3cp7w):
+[This produces](https://scastie.scala-lang.org/devlaam/twqeqasbTbCq8abTuDfrtQ):
 ```
 Stack content: 12,11,10,9,8,6,4,2,7,5,3,1
 ```

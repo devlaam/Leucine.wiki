@@ -1,8 +1,6 @@
 ## `FamilyAid`: Actors within a hierarchical structure
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
-
-For 0.5.2: $\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 
@@ -44,7 +42,7 @@ Therefore we define the following letters in the companion
 object.
 ```Scala
 /* Actor is of the type Accept without managed State */
-object Tree extends AcceptDefine, Stateless :
+object Tree extends AcceptDefine :
   sealed trait Letter extends Actor.Letter[Actor]
   /* Message to create the tree structure. The maximal number of levels
    * is given by depth, the number of actors created in each level given
@@ -75,13 +73,13 @@ class Tree(name: String, val parent: Option[Tree]) extends AcceptActor(Tree,name
       (1 to width).foreach(newChild)
       /* In case we are not yet on the last level, relay this creation order
        * to the next level. */
-      if (level > 1) then relayAll(Tree.Create(width,level - 1))
+      if (level > 1) then relayAll(Tree.Create(width,level - 1),this):Unit
     /* This message will travel forward through the tree structure. */
     case Tree.Forward =>
       /* Report that we are in the forward traversal. */
       write("=>>")
       /* Relay the message to all children, and see if we succeeded. */
-      val relayed = relayAll(Tree.Forward)
+      val relayed = relayAll(Tree.Forward,this)
       /* In case there were no children to accept the message, we are at the
        * end of the structure and start the traversal backwards. */
       if relayed == 0 then parent.foreach(_ ! Tree.Backward)
@@ -89,9 +87,7 @@ class Tree(name: String, val parent: Option[Tree]) extends AcceptActor(Tree,name
     case Tree.Backward =>
       /* Report that we are in the backward traversal. */
       write("<<=")
-      /* If we still have a parent, continue the backward traversal. If not,
-       * we reached the root, we subtract one from the returns. When returns
-       * hit zero, the traversal is complete and we may finish.*/
+      /* If we still have a parent, continue the backward traversal. */
       parent.foreach(_ ! Tree.Backward)
 
   /* Report that the actor was created. */
@@ -121,7 +117,7 @@ object Main :
     Thread.sleep(200)
 ```
 We kept the number children per level and the numbers of levels low to
-ensure a manageable output. See in Scastie that [this results in](https://scastie.scala-lang.org/devlaam/dUfEnYLPTpSDNXjf4lHHTQ/1):
+ensure a manageable output. See in Scastie that [this results in](https://scastie.scala-lang.org/devlaam/NGjR6QN3QxC2b0GeupO8ng):
 ```
 Created F0
 Created F0.F1
@@ -231,5 +227,3 @@ you may than use the `ActorDefine` of the parent as `FamilyDefine` for the child
 Since i am not yet satisfied with the design on this point, and changes are to be expected,
 no examples will be presented here for now. Refer to the Scala documentation at
 those methods for the moment.
-
-$\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$

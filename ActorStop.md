@@ -1,6 +1,6 @@
 ## `Actor.Stop`: Different ways to stop an actor
 
-**Text compliant with Leucine version 0.7.x (in preparation)**
+**Text compliant with Leucine version 0.7.x**
 
 ### Introduction
 
@@ -18,8 +18,8 @@ val myActor2 = MyActor("two")
 When the actor is created:
 * it is automatically put in the `ActorGuard` or parent of a family if applicable,
 * the monitor will start taking samples if `MonitorAid` is mixed in
-* it will start by itself,
-* you may directly send messages to it by `send`.
+* it will start by sending messages to it by `send` of `!` from the outside
+* if it only ever send messages to itself, call start() once after creation.
 
 In short, it is 'fully functional' directly after its creation.
 However, stopping an actor can be done in many different ways.
@@ -29,9 +29,10 @@ Although there are many ways an actor can stop, there is only one
 call to do so. That is:
 ```Scala
 /**
- * Stopping of an actor is organized in levels of severity. The lowest level (Direct) terminates directly, the
- * highest level never terminates. The latter is the default. Levels can always be decreased, increase is only
- * possible if the stop action was not yet initiated. Direct and Finish start immediately, and cannot be retracted. */
+ * Stopping of an actor is organized in levels of severity. The lowest level (Direct) terminates
+ * directly, the highest level never terminates. The latter is the default. Levels can always be
+ * decreased, increase is only possible if the stop action was not yet initiated. Direct and
+ * Finish start immediately, and cannot be retracted. */
 final def stop(way: Stop): Unit
 ```
 This call is defined on the `Actor` type itself and can be used from the
