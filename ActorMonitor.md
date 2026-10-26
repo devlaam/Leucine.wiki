@@ -168,8 +168,8 @@ object Main :
    /* Manually stop the actor. */
     tree.stop(Actor.Stop.Finish)
 ```
-and the rest can remain as is. When we run we get$\textcolor{red}{\mbox{\scriptsize{}PAGE UNDER CONSTRUCTION}}$ the
-[following result](https://scastie.scala-lang.org/devlaam/dUfEnYLPTpSDNXjf4lHHTQ/3) (beautified):
+and the rest can remain as is. When we run we get the
+[following result](https://scastie.scala-lang.org/devlaam/hoSnQ3o7QtOR6YSK5DRWyw) (beautified):
 ```
 Created F0
 Created F0.F1

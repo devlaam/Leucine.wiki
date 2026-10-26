@@ -47,6 +47,18 @@ the code to experiment with.  This all should work as soon as
 [this bug](https://github.com/scalacenter/scastie/issues/811#issuecomment-1495495279)
 is resolved.
 
+You can also see all code that is covered in the wiki pages on
+[github](https://github.com/devlaam/Leucine/tree/master/src/main/scala-all/s2a/leucine/wiki).
+To run this directly from the command line in your terminal, clone the whole repository and
+change the compile mode in the `build.sbt` file to `Wiki`
+```Scala
+/* Select one of the possible compiler modes: Demo, Sona, Test or Wiki */
+val mode: Mode = Mode.Wiki
+```
+then start `sbt`, choose your platform (for example with the command `project leucineJVM`) compile and run.
+This presents all possible entry points.
+
+
 ### Getting started with different types of Actors
 This section contains the short examples of how to use the different types of actors. Start
 with the first item to get an introduction in the subject. Start with the last if you come from Akka and

@@ -350,10 +350,9 @@ object Main :
 
 ```
 This application relies on the use of the user being able to
-enter data at the command line. This is not possible in [Scastie](https://scastie.scala-lang.org)
-therefore it is best to try this in your own editor, or run the provided
-demo with the same functionality.
-
+enter data at the command line. So it is best to try this in your own editor,
+or run the provided demo with the same functionality.
+You can see this for some predefined commands though in [Scastie](https://scastie.scala-lang.org/devlaam/ArK57VpNRj2i9PKfQ5vdmg/1)
 
 ### Final Remarks
 Obviously this code is for illustration. A lot could be improved to get cleaner
